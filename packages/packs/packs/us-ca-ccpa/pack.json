@@ -1,0 +1,38 @@
+{
+  "specVersion": "1.0",
+  "id": "us-ca-ccpa",
+  "version": "0.1.0",
+  "title": "California Consumer Privacy Act (as amended by the CPRA): skeleton",
+  "description": "A few checks of recorded facts against selected CCPA obligations. A skeleton: most of the law is not covered. Passing these checks does not establish compliance.",
+  "status": "draft",
+  "coverage": "skeleton",
+  "jurisdictions": ["US-CA"],
+  "sources": [
+    {
+      "id": "ccpa",
+      "title": "California Consumer Privacy Act of 2018, as amended by the California Privacy Rights Act of 2020",
+      "citation": "Cal. Civ. Code § 1798.100 et seq.",
+      "url": "https://leginfo.legislature.ca.gov/faces/codes_displayText.xhtml?division=3.&part=4.&lawCode=CIV&title=1.81.5",
+      "language": "en"
+    }
+  ],
+  "requires": {
+    "engine": ">=0.1.0-alpha.0 <1.0.0",
+    "checkTypes": ["fact", "personal-data"]
+  },
+  "reviews": [],
+  "maintainers": ["WorldCheck maintainers"],
+  "license": "Apache-2.0",
+  "notes": [
+    "Skeleton draft: not reviewed by a qualified lawyer. Applicability thresholds (§ 1798.140(d)) and the CPPA regulations are not modelled.",
+    "Facts are statements supplied by the user; the pack cannot verify them."
+  ],
+  "files": {
+    "rules": "rules.json",
+    "tests": "tests.json"
+  },
+  "integrity": {
+    "rules.json": "sha256:9f71230a863c6d04e47c630ccf2b7daa723a54cf2b6be8d4554b033b571eee8a",
+    "tests.json": "sha256:90cfdd80e54423ede1c7528f77bd2acc4c076bf566f259208112f6a528adb27a"
+  }
+}

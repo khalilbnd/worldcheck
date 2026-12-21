@@ -15,14 +15,16 @@ WorldCheck is an open-source TypeScript engine that evaluates data against quali
 
 ## Status
 
-Phases 1 to 3 of the implementation plan are in place (unpublished alpha):
+Phases 1 to 4 of the implementation plan are in place (unpublished alpha):
 
 - `@worldcheck/core`: contracts, rule registry, evaluator, JSON and streaming CSV input, declarative checks, a safe expression language and a text report.
 - `@worldcheck/quality`: 19 data quality rules and a `json-schema` check type.
 - `@worldcheck/privacy`: personal data detection with confidence scores, classification, masking, keyed pseudonymization and 6 privacy rules.
 - `@worldcheck/integrity`: orphaned references, check digits, near-duplicates, line totals, date order and dataset fingerprints.
 
-Rule packs (GDPR, Algeria Law 18-07) and the CLI follow in later phases.
+- `@worldcheck/packs`: rule pack specification and validating loader, with **draft** packs for the GDPR and Algeria Law 18-07, and skeletons for California (CCPA) and Brazil (LGPD). No qualified lawyer has reviewed the packs yet.
+
+The CLI, HTML reports and documentation site follow in Phase 5.
 
 ## Quick look
 
@@ -59,6 +61,7 @@ pnpm check      # format, lint, typecheck, tests with coverage, build
 pnpm --filter @worldcheck/core gate   # Phase 1 exit gate against the built package
 pnpm gate:alpha                       # Phase 2 exit gate: install the packed alpha in a clean project
 pnpm gate:phase3                      # Phase 3 exit gate: privacy and integrity in one report
+pnpm gate:phase4                      # Phase 4 exit gate: EU and Algeria rule packs
 ```
 
 Try the [customer file example](examples/customers/README.md) or the [customers and orders example](examples/customers-orders/README.md).
@@ -66,6 +69,7 @@ Try the [customer file example](examples/customers/README.md) or the [customers 
 - [Evaluator specification](docs/architecture/evaluator.md)
 - [Data quality guide](docs/guide/data-quality.md): input, field paths, declarative rules, quality rules
 - [Privacy and integrity guide](docs/guide/privacy-integrity.md): detection, masking, integrity rules, fingerprints, evidence
+- [Rule pack guide](docs/guide/rule-packs.md): specification, fact vocabulary, lifecycle and review
 - [Architecture decisions](docs/adr/README.md)
 - JSON Schemas: [`packages/core/schemas/`](packages/core/schemas/)
 

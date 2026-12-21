@@ -1,0 +1,59 @@
+[
+  {
+    "id": "br-lgpd.legal-basis",
+    "version": "0.1.0",
+    "domain": "privacy",
+    "title": "A legal basis for processing is recorded",
+    "description": "A legal basis from Article 7 is recorded (fact privacy.lawfulBasis).",
+    "severity": "high",
+    "status": "draft",
+    "check": { "type": "fact", "fact": "privacy.lawfulBasis", "nonEmpty": true },
+    "references": [{ "source": "lgpd", "citation": "Art. 7" }],
+    "remediation": "Identify and record the legal basis for each processing purpose."
+  },
+  {
+    "id": "br-lgpd.sensitive-data-basis",
+    "version": "0.1.0",
+    "domain": "privacy",
+    "title": "A basis is recorded for sensitive personal data",
+    "description": "When fields look like sensitive personal data, a basis under Article 11 is recorded (fact privacy.specialCategoryBasis).",
+    "severity": "high",
+    "status": "draft",
+    "check": {
+      "type": "personal-data",
+      "categories": ["special."],
+      "then": { "fact": "privacy.specialCategoryBasis", "nonEmpty": true }
+    },
+    "references": [{ "source": "lgpd", "citation": "Art. 11" }],
+    "remediation": "Record the Article 11 basis that applies, or stop processing the data."
+  },
+  {
+    "id": "br-lgpd.encarregado",
+    "version": "0.1.0",
+    "domain": "privacy",
+    "title": "A data protection officer (encarregado) is designated",
+    "description": "The controller states that it has designated an encarregado (fact privacy.dpo.designated).",
+    "severity": "medium",
+    "status": "draft",
+    "check": { "type": "fact", "fact": "privacy.dpo.designated", "equals": true },
+    "references": [{ "source": "lgpd", "citation": "Art. 41" }],
+    "remediation": "Designate an encarregado and publish their identity and contact details."
+  },
+  {
+    "id": "br-lgpd.international-transfer",
+    "version": "0.1.0",
+    "domain": "privacy",
+    "title": "International transfers rely on a permitted mechanism",
+    "description": "When data is transferred outside Brazil (fact transfers.outsideJurisdiction), a transfer mechanism is recorded (fact transfers.mechanism).",
+    "severity": "high",
+    "status": "draft",
+    "check": {
+      "type": "fact",
+      "fact": "transfers.mechanism",
+      "nonEmpty": true,
+      "when": { "fact": "transfers.outsideJurisdiction", "equals": true }
+    },
+    "references": [{ "source": "lgpd", "citation": "Art. 33" }],
+    "remediation": "Use one of the transfer mechanisms Article 33 permits and record it."
+  }
+]

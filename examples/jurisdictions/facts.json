@@ -1,0 +1,22 @@
+{
+  "privacy": {
+    "lawfulBasis": "consent",
+    "consent": { "recorded": true },
+    "retentionDays": 1095,
+    "recordsOfProcessing": true,
+    "declaredFields": [
+      "customers.first_name",
+      "customers.last_name",
+      "customers.email",
+      "customers.phone",
+      "customers.birth_date"
+    ],
+    "noticeProvided": true,
+    "breachNotificationHours": 72,
+    "dpo": { "required": false }
+  },
+  "processing": { "largeScale": false },
+  "transfers": { "outsideJurisdiction": true, "mechanism": "standard-contractual-clauses" },
+  "security": { "encryptionAtRest": true },
+  "marketing": { "directMarketing": true, "priorConsent": true }
+}

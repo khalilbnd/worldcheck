@@ -1,0 +1,49 @@
+[
+  {
+    "name": "facts in order",
+    "datasets": [
+      { "name": "accounts", "records": [{ "email": "a@example.com", "ssn": "078-05-1120" }] }
+    ],
+    "context": {
+      "facts": {
+        "privacy": { "noticeProvided": true },
+        "us-ca": {
+          "sellsOrShares": true,
+          "optOutLink": true,
+          "sensitiveUseBeyondPermitted": true,
+          "limitUseLink": true
+        }
+      }
+    },
+    "expect": {
+      "us-ca-ccpa.notice-at-collection": "pass",
+      "us-ca-ccpa.opt-out-link": "pass",
+      "us-ca-ccpa.sensitive-information-limit": "pass"
+    }
+  },
+  {
+    "name": "facts missing or not met",
+    "datasets": [
+      { "name": "accounts", "records": [{ "email": "a@example.com", "ssn": "078-05-1120" }] }
+    ],
+    "context": {
+      "facts": {
+        "us-ca": { "sellsOrShares": true, "optOutLink": false, "sensitiveUseBeyondPermitted": true }
+      }
+    },
+    "expect": {
+      "us-ca-ccpa.notice-at-collection": "unknown",
+      "us-ca-ccpa.opt-out-link": "fail",
+      "us-ca-ccpa.sensitive-information-limit": "unknown"
+    }
+  },
+  {
+    "name": "conditions that do not apply",
+    "datasets": [{ "name": "stock", "records": [{ "sku": "A1" }] }],
+    "context": { "facts": { "us-ca": { "sellsOrShares": false } } },
+    "expect": {
+      "us-ca-ccpa.opt-out-link": "not_applicable",
+      "us-ca-ccpa.sensitive-information-limit": "not_applicable"
+    }
+  }
+]

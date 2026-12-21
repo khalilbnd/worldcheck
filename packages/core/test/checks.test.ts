@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   BUILTIN_CHECKS,
+  DATA_CHECKS,
   Engine,
   RuleRegistry,
   formatReport,
@@ -297,7 +298,7 @@ describe('missing data', () => {
       outcome: 'unknown',
       message: 'Dataset "suppliers" was not supplied.',
     });
-    for (const type of Object.keys(BUILTIN_CHECKS)) {
+    for (const type of Object.keys(DATA_CHECKS)) {
       const params: Record<string, DeclarativeCheck> = {
         required: { type, field: 'id' },
         type: { type, field: 'id', types: 'string' },

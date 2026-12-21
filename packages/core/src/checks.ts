@@ -875,7 +875,8 @@ export const checksumCheck = defineCheck({
   },
 });
 
-export const BUILTIN_CHECKS = {
+/** Check types that examine records. */
+export const DATA_CHECKS = {
   required: requiredCheck,
   type: typeCheck,
   format: formatCheck,

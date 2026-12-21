@@ -1,0 +1,51 @@
+[
+  {
+    "name": "facts in order",
+    "datasets": [
+      { "name": "patients", "records": [{ "email": "a@example.com", "diagnosis": "x" }] }
+    ],
+    "context": {
+      "facts": {
+        "privacy": {
+          "lawfulBasis": "contract",
+          "specialCategoryBasis": "consent",
+          "dpo": { "designated": true }
+        },
+        "transfers": { "outsideJurisdiction": true, "mechanism": "standard-contractual-clauses" }
+      }
+    },
+    "expect": {
+      "br-lgpd.legal-basis": "pass",
+      "br-lgpd.sensitive-data-basis": "pass",
+      "br-lgpd.encarregado": "pass",
+      "br-lgpd.international-transfer": "pass"
+    }
+  },
+  {
+    "name": "facts missing or not met",
+    "datasets": [
+      { "name": "patients", "records": [{ "email": "a@example.com", "diagnosis": "x" }] }
+    ],
+    "context": {
+      "facts": {
+        "privacy": { "dpo": { "designated": false } },
+        "transfers": { "outsideJurisdiction": true }
+      }
+    },
+    "expect": {
+      "br-lgpd.legal-basis": "unknown",
+      "br-lgpd.sensitive-data-basis": "unknown",
+      "br-lgpd.encarregado": "fail",
+      "br-lgpd.international-transfer": "unknown"
+    }
+  },
+  {
+    "name": "conditions that do not apply",
+    "datasets": [{ "name": "stock", "records": [{ "sku": "A1" }] }],
+    "context": { "facts": { "transfers": { "outsideJurisdiction": false } } },
+    "expect": {
+      "br-lgpd.sensitive-data-basis": "not_applicable",
+      "br-lgpd.international-transfer": "not_applicable"
+    }
+  }
+]

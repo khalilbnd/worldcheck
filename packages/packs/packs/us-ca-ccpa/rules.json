@@ -1,0 +1,61 @@
+[
+  {
+    "id": "us-ca-ccpa.notice-at-collection",
+    "version": "0.1.0",
+    "domain": "privacy",
+    "title": "Consumers receive a notice at collection",
+    "description": "The business states that it gives a notice at or before the point of collection (fact privacy.noticeProvided).",
+    "severity": "medium",
+    "status": "draft",
+    "check": { "type": "fact", "fact": "privacy.noticeProvided", "equals": true },
+    "references": [{ "source": "ccpa", "citation": "§ 1798.100(a)" }],
+    "remediation": "Provide a notice at collection listing the categories of personal information and purposes."
+  },
+  {
+    "id": "us-ca-ccpa.opt-out-link",
+    "version": "0.1.0",
+    "domain": "privacy",
+    "title": "Consumers can opt out of sale or sharing",
+    "description": "When the business sells or shares personal information (fact us-ca.sellsOrShares), it offers an opt-out link (fact us-ca.optOutLink).",
+    "severity": "high",
+    "status": "draft",
+    "check": {
+      "type": "fact",
+      "fact": "us-ca.optOutLink",
+      "equals": true,
+      "when": { "fact": "us-ca.sellsOrShares", "equals": true }
+    },
+    "references": [
+      {
+        "source": "ccpa",
+        "citation": "§ 1798.120",
+        "title": "Right to opt out of sale or sharing"
+      },
+      { "source": "ccpa", "citation": "§ 1798.135(a)" }
+    ],
+    "remediation": "Add a \"Do Not Sell or Share My Personal Information\" link, or an alternative opt-out method the law allows."
+  },
+  {
+    "id": "us-ca-ccpa.sensitive-information-limit",
+    "version": "0.1.0",
+    "domain": "privacy",
+    "title": "Consumers can limit the use of sensitive personal information",
+    "description": "When sensitive personal information is detected and used beyond the permitted purposes (fact us-ca.sensitiveUseBeyondPermitted), the business offers a way to limit its use (fact us-ca.limitUseLink).",
+    "severity": "high",
+    "status": "draft",
+    "check": {
+      "type": "personal-data",
+      "sensitivity": "sensitive",
+      "when": { "fact": "us-ca.sensitiveUseBeyondPermitted", "equals": true },
+      "then": { "fact": "us-ca.limitUseLink", "equals": true }
+    },
+    "references": [
+      {
+        "source": "ccpa",
+        "citation": "§ 1798.121",
+        "title": "Right to limit use and disclosure of sensitive personal information"
+      }
+    ],
+    "remediation": "Offer a \"Limit the Use of My Sensitive Personal Information\" link, or restrict use to the permitted purposes."
+  }
+]

@@ -1,0 +1,112 @@
+[
+  {
+    "name": "facts in order, sensitive data present",
+    "datasets": [
+      { "name": "patients", "records": [{ "email": "a@example.com", "diagnosis": "x" }] }
+    ],
+    "context": {
+      "facts": {
+        "dz": {
+          "anpdp": {
+            "formalityReference": "ANPDP-D-0001",
+            "sensitiveDataAuthorisation": "ANPDP-A-0002",
+            "transferAuthorisation": "ANPDP-T-0003"
+          }
+        },
+        "privacy": {
+          "lawfulBasis": "consent",
+          "consent": { "recorded": true },
+          "retentionDays": 365,
+          "noticeProvided": true
+        },
+        "transfers": { "outsideJurisdiction": true },
+        "security": { "encryptionAtRest": true },
+        "marketing": { "directMarketing": true, "priorConsent": true }
+      }
+    },
+    "expect": {
+      "dz-18-07.prior-formality": "pass",
+      "dz-18-07.express-consent": "pass",
+      "dz-18-07.sensitive-data-authorisation": "pass",
+      "dz-18-07.retention-defined": "pass",
+      "dz-18-07.transfer-authorisation": "pass",
+      "dz-18-07.security-measures": "pass",
+      "dz-18-07.information": "pass",
+      "dz-18-07.direct-marketing-consent": "pass"
+    }
+  },
+  {
+    "name": "no facts supplied: unknown, never pass",
+    "datasets": [
+      { "name": "patients", "records": [{ "email": "a@example.com", "diagnosis": "x" }] }
+    ],
+    "expect": {
+      "dz-18-07.prior-formality": "unknown",
+      "dz-18-07.express-consent": "unknown",
+      "dz-18-07.sensitive-data-authorisation": "unknown",
+      "dz-18-07.retention-defined": "unknown",
+      "dz-18-07.transfer-authorisation": "unknown",
+      "dz-18-07.security-measures": "unknown",
+      "dz-18-07.information": "unknown",
+      "dz-18-07.direct-marketing-consent": "unknown"
+    }
+  },
+  {
+    "name": "facts that do not meet the conditions",
+    "datasets": [
+      { "name": "patients", "records": [{ "email": "a@example.com", "diagnosis": "x" }] }
+    ],
+    "context": {
+      "facts": {
+        "dz": {
+          "anpdp": {
+            "formalityReference": " ",
+            "sensitiveDataAuthorisation": "",
+            "transferAuthorisation": ""
+          }
+        },
+        "privacy": {
+          "lawfulBasis": "consent",
+          "consent": { "recorded": false },
+          "retentionDays": 0,
+          "noticeProvided": false
+        },
+        "transfers": { "outsideJurisdiction": true },
+        "security": { "encryptionAtRest": false },
+        "marketing": { "directMarketing": true, "priorConsent": false }
+      }
+    },
+    "expect": {
+      "dz-18-07.prior-formality": "fail",
+      "dz-18-07.express-consent": "fail",
+      "dz-18-07.sensitive-data-authorisation": "fail",
+      "dz-18-07.retention-defined": "fail",
+      "dz-18-07.transfer-authorisation": "fail",
+      "dz-18-07.security-measures": "fail",
+      "dz-18-07.information": "fail",
+      "dz-18-07.direct-marketing-consent": "fail"
+    }
+  },
+  {
+    "name": "conditions that do not apply",
+    "datasets": [{ "name": "stock", "records": [{ "sku": "A1", "qty": 3 }] }],
+    "context": {
+      "facts": {
+        "privacy": { "lawfulBasis": "contract" },
+        "transfers": { "outsideJurisdiction": false },
+        "marketing": { "directMarketing": false }
+      }
+    },
+    "expect": {
+      "dz-18-07.express-consent": "not_applicable",
+      "dz-18-07.sensitive-data-authorisation": "not_applicable",
+      "dz-18-07.transfer-authorisation": "not_applicable",
+      "dz-18-07.direct-marketing-consent": "not_applicable"
+    }
+  },
+  {
+    "name": "rules do not apply outside Algeria",
+    "context": { "jurisdictions": ["EU"], "facts": { "privacy": { "retentionDays": 30 } } },
+    "expect": { "dz-18-07.retention-defined": "not_applicable" }
+  }
+]

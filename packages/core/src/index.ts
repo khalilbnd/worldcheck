@@ -32,8 +32,19 @@ export { compareSemver, isSemver } from './semver.js';
 export { canonicalJson } from './canonical-json.js';
 export { ENGINE_NAME, ENGINE_VERSION } from './version.js';
 export { InvalidCheckError } from './errors.js';
+export { BUILTIN_CHECKS } from './builtin-checks.js';
 export {
-  BUILTIN_CHECKS,
+  conditionalFactResult,
+  evaluateFactCondition,
+  factCheck,
+  factConditionProblems,
+  factResult,
+  readFactCondition,
+  type FactCondition,
+  type FactConditionResult,
+} from './fact-check.js';
+export {
+  DATA_CHECKS,
   Params,
   Tally,
   defineCheck,

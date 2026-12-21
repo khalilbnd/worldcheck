@@ -1,4 +1,4 @@
-import { BUILTIN_CHECKS } from './checks.js';
+import { BUILTIN_CHECKS } from './builtin-checks.js';
 import {
   InvalidCheckError,
   MissingFactError,

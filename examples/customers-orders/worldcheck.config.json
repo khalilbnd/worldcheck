@@ -1,0 +1,22 @@
+{
+  "datasets": [
+    { "name": "customers", "path": "customers.csv" },
+    { "name": "orders", "path": "orders.csv" }
+  ],
+  "jurisdictions": ["EU"],
+  "purpose": "customer-relationship-management",
+  "facts": {
+    "privacy": {
+      "declaredFields": [
+        "customers.first_name",
+        "customers.last_name",
+        "customers.email",
+        "customers.phone",
+        "customers.birth_date"
+      ],
+      "retentionDays": 1095
+    }
+  },
+  "asOf": "2026-12-21",
+  "report": { "title": "Customers and orders" }
+}

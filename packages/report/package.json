@@ -1,0 +1,54 @@
+{
+  "name": "@worldcheck/report",
+  "version": "0.1.0-alpha.0",
+  "description": "Self-contained HTML reports and verifiable audit records for WorldCheck.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "keywords": [
+    "report",
+    "html",
+    "audit",
+    "integrity"
+  ],
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc -p tsconfig.src.json && tsc -p tsconfig.json",
+    "lint": "eslint src test",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@worldcheck/core": "workspace:^"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@vitest/coverage-v8": "^5.1.2",
+    "tsdown": "^0.23.11",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

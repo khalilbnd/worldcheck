@@ -7,3 +7,6 @@ coverage/
 .DS_Store
 *.tgz
 graphify-out/cache/
+docs/.vitepress/cache/
+examples/**/report.*
+examples/**/audit.jsonl

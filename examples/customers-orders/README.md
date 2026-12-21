@@ -1,4 +1,4 @@
-# Customers and orders: quality, privacy and integrity in one report
+# Example 2: customers and orders, privacy and integrity in one report
 
 `customers.csv` and `orders.csv` contain deliberate problems:
 
@@ -12,13 +12,26 @@
 - a mistyped IBAN and barcode
 - a customer entered twice under different ids
 
-`context.json` supplies two facts: the declared personal data fields and the retention period. It deliberately leaves out the reason for holding government IDs, so that rule reports `unknown`, not `pass`.
+`worldcheck.config.json` supplies two facts: the declared personal data fields and the retention period. It deliberately leaves out the reason for holding government IDs, so that rule reports `unknown`, not `pass`.
 
-From the repository root, after `pnpm install && pnpm build`:
+## With the command line
 
 ```sh
-node examples/customers-orders/check.mjs          # readable report
-node examples/customers-orders/check.mjs --json   # full JSON report
+cd examples/customers-orders
+npx worldcheck check                                   # all domains
+npx worldcheck check -d privacy                        # privacy only
+npx worldcheck check -o report.html --audit-log audit.jsonl
+npx worldcheck check -o report.json --audit-log audit.jsonl
+npx worldcheck verify report.json --audit-log audit.jsonl
 ```
 
-The run date is fixed in `check.mjs`, so the output is the same on every run. No raw personal value appears in either report.
+The run date is fixed in the config (`asOf`), so findings are the same on every run. No raw personal value appears in any report: the card number shows as `****1111`.
+
+## From code
+
+`check.mjs` builds the same report with the library:
+
+```sh
+node check.mjs          # readable report
+node check.mjs --json   # full JSON report
+```

@@ -1,0 +1,7 @@
+{
+  "datasets": [{ "name": "customers", "path": "customers.csv" }],
+  "domains": ["quality"],
+  "rules": ["rules.json"],
+  "asOf": "2026-12-21",
+  "failOn": "fail"
+}

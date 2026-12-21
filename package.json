@@ -22,21 +22,26 @@
     "version-packages": "changeset version && pnpm -r run sync-version",
     "gate:alpha": "node scripts/alpha-smoke.mjs",
     "gate:phase3": "node scripts/phase3-gate.mjs",
-    "gate:phase4": "node scripts/phase4-gate.mjs"
+    "gate:phase4": "node scripts/phase4-gate.mjs",
+    "gate:phase5": "node scripts/phase5-gate.mjs",
+    "docs:dev": "pnpm --filter @worldcheck/docs dev",
+    "install-local": "node scripts/install-local.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^3.2.0",
     "@eslint/js": "^10.0.1",
     "@types/node": "^24.19.5",
+    "@worldcheck/cli": "workspace:*",
+    "@worldcheck/core": "workspace:*",
+    "@worldcheck/integrity": "workspace:*",
+    "@worldcheck/packs": "workspace:*",
+    "@worldcheck/privacy": "workspace:*",
+    "@worldcheck/quality": "workspace:*",
+    "@worldcheck/report": "workspace:*",
     "eslint": "^10.17.0",
     "prettier": "^3.10.3",
     "turbo": "^2.11.17",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.76.0",
-    "@worldcheck/core": "workspace:*",
-    "@worldcheck/quality": "workspace:*",
-    "@worldcheck/privacy": "workspace:*",
-    "@worldcheck/integrity": "workspace:*",
-    "@worldcheck/packs": "workspace:*"
+    "typescript-eslint": "^8.76.0"
   }
 }

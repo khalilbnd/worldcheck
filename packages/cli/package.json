@@ -1,0 +1,55 @@
+{
+  "name": "@worldcheck/cli",
+  "version": "0.1.0-alpha.0",
+  "description": "Command line for WorldCheck: validate, check, evaluate by jurisdiction, HTML/JSON reports and audit records.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "keywords": [
+    "cli",
+    "data-quality",
+    "privacy",
+    "gdpr",
+    "compliance-checks"
+  ],
+  "bin": {
+    "worldcheck": "./dist/bin.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "default": "./dist/index.mjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/index.d.mts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc -p tsconfig.src.json && tsc -p tsconfig.json",
+    "lint": "eslint src test scripts",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "sync-version": "node scripts/sync-version.mjs"
+  },
+  "dependencies": {
+    "@worldcheck/core": "workspace:^",
+    "@worldcheck/quality": "workspace:^",
+    "@worldcheck/privacy": "workspace:^",
+    "@worldcheck/integrity": "workspace:^",
+    "@worldcheck/packs": "workspace:^",
+    "@worldcheck/report": "workspace:^"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@vitest/coverage-v8": "^5.1.2",
+    "tsdown": "^0.23.11",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

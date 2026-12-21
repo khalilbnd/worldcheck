@@ -1,5 +1,11 @@
 # @worldcheck/quality
 
+## 0.1.0-alpha.2
+
+### Patch Changes
+
+- `quality.ids.unique` also checks a field named after its dataset, such as `customer_id` in `customers`. A field named after another dataset (`customer_id` in `orders`) is a reference and may still repeat.
+
 ## 0.1.0-alpha.1
 
 ### Patch Changes

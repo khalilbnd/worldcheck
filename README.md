@@ -15,63 +15,51 @@ WorldCheck is an open-source TypeScript engine that evaluates data against quali
 
 ## Status
 
-Phases 1 to 4 of the implementation plan are in place (unpublished alpha):
+Phases 1 to 5 of the implementation plan are in place (unpublished alpha):
 
+- `@worldcheck/cli`: the `worldcheck` command: `validate`, `check` by domain, `evaluate` by jurisdiction, `report`, `verify` and `rules`, with CI exit codes and a `worldcheck.config.json` file.
 - `@worldcheck/core`: contracts, rule registry, evaluator, JSON and streaming CSV input, declarative checks, a safe expression language and a text report.
 - `@worldcheck/quality`: 19 data quality rules and a `json-schema` check type.
 - `@worldcheck/privacy`: personal data detection with confidence scores, classification, masking, keyed pseudonymization and 6 privacy rules.
 - `@worldcheck/integrity`: orphaned references, check digits, near-duplicates, line totals, date order and dataset fingerprints.
-
 - `@worldcheck/packs`: rule pack specification and validating loader, with **draft** packs for the GDPR and Algeria Law 18-07, and skeletons for California (CCPA) and Brazil (LGPD). No qualified lawyer has reviewed the packs yet.
-
-The CLI, HTML reports and documentation site follow in Phase 5.
+- `@worldcheck/report`: self-contained HTML reports and chained audit records.
 
 ## Quick look
 
-```ts
-import { Engine, RuleRegistry } from '@worldcheck/core';
-
-const registry = new RuleRegistry();
-registry.register({
-  id: 'demo.retention-period-defined',
-  version: '1.0.0',
-  domain: 'privacy',
-  title: 'A retention period is defined',
-  severity: 'medium',
-  status: 'approved',
-  requires: { facts: ['organization.retentionPeriodDays'] },
-  evaluate: (ctx) => {
-    const days = ctx.requireFact('organization.retentionPeriodDays');
-    return typeof days === 'number' && days > 0 ? { outcome: 'pass' } : { outcome: 'fail' };
-  },
-});
-
-const report = await new Engine({ registry }).evaluate({}, { jurisdictions: ['EU'] });
-// report.findings[0].outcome === 'unknown'
-// report.findings[0].missingFacts → ['organization.retentionPeriodDays']
+```sh
+npx worldcheck check customers.csv                    # quality, privacy and integrity
+npx worldcheck check customers.csv -o report.html     # self-contained HTML report
+npx worldcheck evaluate -j EU customers.csv --facts facts.json --include-draft
 ```
+
+The [getting started guide](docs/guide/getting-started.md) goes from nothing to a first report in about ten minutes. Until the packages are on npm, it explains how to install them from this repository.
+
+## Documentation
+
+The documentation site is built from [`docs/`](docs/) with `pnpm docs:dev`.
+
+- [Get started](docs/guide/getting-started.md), [reading a report](docs/guide/reports.md), [examples](docs/guide/examples.md)
+- [Command line](docs/guide/cli.md), [configuration file](docs/guide/configuration.md), [audit records](docs/guide/audit.md), [library API](docs/guide/library.md)
+- [Data quality](docs/guide/data-quality.md), [privacy and integrity](docs/guide/privacy-integrity.md), [rule packs](docs/guide/rule-packs.md)
+- [Evaluator specification](docs/architecture/evaluator.md) and [architecture decisions](docs/adr/README.md)
+- JSON Schemas: [`packages/core/schemas/`](packages/core/schemas/)
+
+Examples: [a customer file](examples/customers/README.md), [customers and orders](examples/customers-orders/README.md), [one dataset, two jurisdictions](examples/jurisdictions/README.md).
 
 ## Development
 
-Requires Node.js 22 or later and pnpm 12.
+Requires Node.js 22.12 or later and pnpm 12.
 
 ```sh
 pnpm install
-pnpm check      # format, lint, typecheck, tests with coverage, build
+pnpm check      # format, lint, typecheck, tests with coverage, build (including the docs site)
 pnpm --filter @worldcheck/core gate   # Phase 1 exit gate against the built package
 pnpm gate:alpha                       # Phase 2 exit gate: install the packed alpha in a clean project
 pnpm gate:phase3                      # Phase 3 exit gate: privacy and integrity in one report
 pnpm gate:phase4                      # Phase 4 exit gate: EU and Algeria rule packs
+pnpm gate:phase5                      # Phase 5 exit gate: follow the quick start in a clean folder
 ```
-
-Try the [customer file example](examples/customers/README.md) or the [customers and orders example](examples/customers-orders/README.md).
-
-- [Evaluator specification](docs/architecture/evaluator.md)
-- [Data quality guide](docs/guide/data-quality.md): input, field paths, declarative rules, quality rules
-- [Privacy and integrity guide](docs/guide/privacy-integrity.md): detection, masking, integrity rules, fingerprints, evidence
-- [Rule pack guide](docs/guide/rule-packs.md): specification, fact vocabulary, lifecycle and review
-- [Architecture decisions](docs/adr/README.md)
-- JSON Schemas: [`packages/core/schemas/`](packages/core/schemas/)
 
 ## License
 

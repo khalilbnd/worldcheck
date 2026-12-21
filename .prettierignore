@@ -6,3 +6,4 @@ CODE_OF_CONDUCT.md
 .changeset/*.md
 packages/*/schemas
 graphify-out
+packages/packs/packs/*/README.md

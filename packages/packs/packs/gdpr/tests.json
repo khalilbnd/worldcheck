@@ -1,0 +1,118 @@
+[
+  {
+    "name": "facts in order, special-category data present",
+    "datasets": [
+      { "name": "patients", "records": [{ "email": "a@example.com", "diagnosis": "x" }] }
+    ],
+    "context": {
+      "facts": {
+        "privacy": {
+          "lawfulBasis": "contract",
+          "specialCategoryBasis": "explicit-consent",
+          "retentionDays": 1095,
+          "recordsOfProcessing": true,
+          "declaredFields": ["patients.email", "patients.diagnosis"],
+          "dpo": { "required": true, "designated": true },
+          "dpia": { "completed": true },
+          "breachNotificationHours": 72,
+          "noticeProvided": true
+        },
+        "processing": { "largeScale": true },
+        "transfers": { "outsideJurisdiction": true, "mechanism": "standard-contractual-clauses" },
+        "security": { "encryptionAtRest": true }
+      }
+    },
+    "expect": {
+      "gdpr.lawful-basis": "pass",
+      "gdpr.special-category-condition": "pass",
+      "gdpr.storage-limitation": "pass",
+      "gdpr.records-of-processing": "pass",
+      "gdpr.categories-recorded": "pass",
+      "gdpr.dpo-designated": "pass",
+      "gdpr.dpia-special-category": "pass",
+      "gdpr.breach-notification-window": "pass",
+      "gdpr.transfer-safeguards": "pass",
+      "gdpr.security-encryption": "pass",
+      "gdpr.transparency-notice": "pass"
+    }
+  },
+  {
+    "name": "no facts supplied: unknown, never pass",
+    "datasets": [
+      { "name": "patients", "records": [{ "email": "a@example.com", "diagnosis": "x" }] }
+    ],
+    "expect": {
+      "gdpr.lawful-basis": "unknown",
+      "gdpr.special-category-condition": "unknown",
+      "gdpr.storage-limitation": "unknown",
+      "gdpr.records-of-processing": "unknown",
+      "gdpr.categories-recorded": "unknown",
+      "gdpr.dpo-designated": "unknown",
+      "gdpr.dpia-special-category": "unknown",
+      "gdpr.breach-notification-window": "unknown",
+      "gdpr.transfer-safeguards": "unknown",
+      "gdpr.security-encryption": "unknown",
+      "gdpr.transparency-notice": "unknown"
+    }
+  },
+  {
+    "name": "facts that do not meet the conditions",
+    "datasets": [
+      { "name": "patients", "records": [{ "email": "a@example.com", "diagnosis": "x" }] }
+    ],
+    "context": {
+      "facts": {
+        "privacy": {
+          "lawfulBasis": "because",
+          "specialCategoryBasis": "",
+          "retentionDays": 0,
+          "recordsOfProcessing": false,
+          "declaredFields": [],
+          "dpo": { "required": true, "designated": false },
+          "dpia": { "completed": false },
+          "breachNotificationHours": 96,
+          "noticeProvided": false
+        },
+        "processing": { "largeScale": true },
+        "transfers": { "outsideJurisdiction": true, "mechanism": "none" },
+        "security": { "encryptionAtRest": false }
+      }
+    },
+    "expect": {
+      "gdpr.lawful-basis": "fail",
+      "gdpr.special-category-condition": "fail",
+      "gdpr.storage-limitation": "fail",
+      "gdpr.records-of-processing": "fail",
+      "gdpr.categories-recorded": "fail",
+      "gdpr.dpo-designated": "fail",
+      "gdpr.dpia-special-category": "fail",
+      "gdpr.breach-notification-window": "fail",
+      "gdpr.transfer-safeguards": "fail",
+      "gdpr.security-encryption": "fail",
+      "gdpr.transparency-notice": "fail"
+    }
+  },
+  {
+    "name": "conditions that do not apply",
+    "datasets": [{ "name": "stock", "records": [{ "sku": "A1", "qty": 3 }] }],
+    "context": {
+      "facts": {
+        "privacy": { "dpo": { "required": false } },
+        "processing": { "largeScale": false },
+        "transfers": { "outsideJurisdiction": false }
+      }
+    },
+    "expect": {
+      "gdpr.special-category-condition": "not_applicable",
+      "gdpr.categories-recorded": "not_applicable",
+      "gdpr.dpo-designated": "not_applicable",
+      "gdpr.dpia-special-category": "not_applicable",
+      "gdpr.transfer-safeguards": "not_applicable"
+    }
+  },
+  {
+    "name": "rules do not apply outside the EU",
+    "context": { "jurisdictions": ["DZ"], "facts": { "privacy": { "lawfulBasis": "contract" } } },
+    "expect": { "gdpr.lawful-basis": "not_applicable" }
+  }
+]

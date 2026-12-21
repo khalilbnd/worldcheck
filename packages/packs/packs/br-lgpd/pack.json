@@ -1,0 +1,38 @@
+{
+  "specVersion": "1.0",
+  "id": "br-lgpd",
+  "version": "0.1.0",
+  "title": "Brazil General Data Protection Law (LGPD): skeleton",
+  "description": "A few checks of data and recorded facts against selected LGPD obligations. A skeleton: most of the law is not covered. Passing these checks does not establish compliance.",
+  "status": "draft",
+  "coverage": "skeleton",
+  "jurisdictions": ["BR"],
+  "sources": [
+    {
+      "id": "lgpd",
+      "title": "Lei nº 13.709, de 14 de agosto de 2018 (Lei Geral de Proteção de Dados Pessoais)",
+      "citation": "Diário Oficial da União, 15.8.2018",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm",
+      "language": "pt"
+    }
+  ],
+  "requires": {
+    "engine": ">=0.1.0-alpha.0 <1.0.0",
+    "checkTypes": ["fact", "personal-data"]
+  },
+  "reviews": [],
+  "maintainers": ["WorldCheck maintainers"],
+  "license": "Apache-2.0",
+  "notes": [
+    "Skeleton draft: not reviewed by a qualified lawyer. ANPD regulations are not modelled.",
+    "Facts are statements supplied by the user; the pack cannot verify them."
+  ],
+  "files": {
+    "rules": "rules.json",
+    "tests": "tests.json"
+  },
+  "integrity": {
+    "rules.json": "sha256:7bc963d37f168a5daf1213befa96effc50017cb1d4099e579c67b5dd86a6e863",
+    "tests.json": "sha256:00f5cbcbf1235b5d117a333f291ab886070f32c4d4707292d109d69f0073db1b"
+  }
+}

@@ -1,0 +1,137 @@
+[
+  {
+    "id": "dz-18-07.prior-formality",
+    "version": "0.1.0",
+    "domain": "privacy",
+    "title": "The processing was declared to or authorised by the national authority",
+    "description": "A reference for the prior declaration or authorisation filed with the national authority (ANPDP) is recorded (fact dz.anpdp.formalityReference).",
+    "severity": "high",
+    "status": "draft",
+    "check": { "type": "fact", "fact": "dz.anpdp.formalityReference", "nonEmpty": true },
+    "references": [
+      {
+        "source": "law-18-07",
+        "citation": "Art. 12",
+        "title": "Prior declaration or authorisation"
+      },
+      { "source": "law-18-07", "citation": "Art. 13" }
+    ],
+    "remediation": "File the declaration (or request the authorisation) with the ANPDP before processing, and record its reference."
+  },
+  {
+    "id": "dz-18-07.express-consent",
+    "version": "0.1.0",
+    "domain": "privacy",
+    "title": "Express consent is recorded where processing relies on consent",
+    "description": "When the recorded basis is consent (fact privacy.lawfulBasis), the organization keeps records of the data subjects' express consent (fact privacy.consent.recorded).",
+    "severity": "high",
+    "status": "draft",
+    "check": {
+      "type": "fact",
+      "fact": "privacy.consent.recorded",
+      "equals": true,
+      "when": { "fact": "privacy.lawfulBasis", "equals": "consent" }
+    },
+    "references": [
+      { "source": "law-18-07", "citation": "Art. 7", "title": "Consent of the data subject" }
+    ],
+    "remediation": "Collect express consent and keep a record of it."
+  },
+  {
+    "id": "dz-18-07.sensitive-data-authorisation",
+    "version": "0.1.0",
+    "domain": "privacy",
+    "title": "Sensitive data is processed only with an authorisation",
+    "description": "When fields look like sensitive data (health, beliefs, ethnicity and similar), an authorisation reference from the national authority is recorded (fact dz.anpdp.sensitiveDataAuthorisation).",
+    "severity": "high",
+    "status": "draft",
+    "check": {
+      "type": "personal-data",
+      "categories": ["special."],
+      "then": { "fact": "dz.anpdp.sensitiveDataAuthorisation", "nonEmpty": true }
+    },
+    "references": [{ "source": "law-18-07", "citation": "Art. 18", "title": "Sensitive data" }],
+    "remediation": "Stop processing the sensitive data, or obtain and record the authorisation the law requires."
+  },
+  {
+    "id": "dz-18-07.retention-defined",
+    "version": "0.1.0",
+    "domain": "privacy",
+    "title": "A retention period is defined",
+    "description": "A retention period in days is recorded (fact privacy.retentionDays): data may be kept no longer than needed for the purpose.",
+    "severity": "medium",
+    "status": "draft",
+    "check": { "type": "fact", "fact": "privacy.retentionDays", "min": 1 },
+    "references": [{ "source": "law-18-07", "citation": "Art. 9", "title": "Quality of data" }],
+    "remediation": "Define how long the data is kept and record the period."
+  },
+  {
+    "id": "dz-18-07.transfer-authorisation",
+    "version": "0.1.0",
+    "domain": "privacy",
+    "title": "Transfers abroad are authorised by the national authority",
+    "description": "When data is transferred outside Algeria (fact transfers.outsideJurisdiction), an authorisation reference from the national authority is recorded (fact dz.anpdp.transferAuthorisation).",
+    "severity": "high",
+    "status": "draft",
+    "check": {
+      "type": "fact",
+      "fact": "dz.anpdp.transferAuthorisation",
+      "nonEmpty": true,
+      "when": { "fact": "transfers.outsideJurisdiction", "equals": true }
+    },
+    "references": [
+      {
+        "source": "law-18-07",
+        "citation": "Art. 44",
+        "title": "Transfer of data to a foreign State"
+      },
+      { "source": "law-18-07", "citation": "Art. 45" }
+    ],
+    "remediation": "Obtain the national authority's authorisation before transferring data abroad, and record it."
+  },
+  {
+    "id": "dz-18-07.security-measures",
+    "version": "0.1.0",
+    "domain": "privacy",
+    "title": "Personal data is encrypted at rest",
+    "description": "The organization states that stored personal data is encrypted (fact security.encryptionAtRest), as one of the technical measures to protect the data.",
+    "severity": "medium",
+    "status": "draft",
+    "check": { "type": "fact", "fact": "security.encryptionAtRest", "equals": true },
+    "references": [
+      { "source": "law-18-07", "citation": "Art. 38", "title": "Security of processing" }
+    ],
+    "remediation": "Encrypt stored personal data, or document the other technical and organisational measures in place."
+  },
+  {
+    "id": "dz-18-07.information",
+    "version": "0.1.0",
+    "domain": "privacy",
+    "title": "People are informed about the processing",
+    "description": "The organization states that data subjects are informed when data is collected (fact privacy.noticeProvided).",
+    "severity": "medium",
+    "status": "draft",
+    "check": { "type": "fact", "fact": "privacy.noticeProvided", "equals": true },
+    "references": [
+      { "source": "law-18-07", "citation": "Art. 32", "title": "Right to information" }
+    ],
+    "remediation": "Inform data subjects of the processing as the law requires."
+  },
+  {
+    "id": "dz-18-07.direct-marketing-consent",
+    "version": "0.1.0",
+    "domain": "privacy",
+    "title": "Direct marketing relies on prior consent",
+    "description": "When the organization sends direct marketing (fact marketing.directMarketing), it has the recipients' prior consent (fact marketing.priorConsent).",
+    "severity": "medium",
+    "status": "draft",
+    "check": {
+      "type": "fact",
+      "fact": "marketing.priorConsent",
+      "equals": true,
+      "when": { "fact": "marketing.directMarketing", "equals": true }
+    },
+    "references": [{ "source": "law-18-07", "citation": "Art. 37", "title": "Direct prospecting" }],
+    "remediation": "Collect prior consent before sending direct marketing."
+  }
+]

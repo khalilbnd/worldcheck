@@ -1,0 +1,40 @@
+{
+  "specVersion": "1.0",
+  "id": "dz-18-07",
+  "version": "0.1.0",
+  "title": "Algeria Law 18-07 on personal data protection: technical checks",
+  "description": "Checks of data and recorded facts against selected obligations of Law No. 18-07 of 10 June 2018 on the protection of natural persons in the processing of personal data. Passing these checks does not establish compliance with the law.",
+  "status": "draft",
+  "coverage": "partial",
+  "jurisdictions": ["DZ"],
+  "sources": [
+    {
+      "id": "law-18-07",
+      "title": "Loi n° 18-07 du 25 Ramadhan 1439 correspondant au 10 juin 2018 relative à la protection des personnes physiques dans le traitement des données à caractère personnel",
+      "citation": "Journal officiel de la République algérienne démocratique et populaire (JORADP) n° 34 du 10 juin 2018",
+      "url": "https://www.joradp.dz/",
+      "language": "fr"
+    }
+  ],
+  "requires": {
+    "engine": ">=0.1.0-alpha.0 <1.0.0",
+    "checkTypes": ["fact", "personal-data"]
+  },
+  "reviews": [],
+  "maintainers": ["WorldCheck maintainers"],
+  "license": "Apache-2.0",
+  "notes": [
+    "Draft: written by the maintainers and not yet reviewed by a qualified Algerian lawyer. Do not rely on it until a review is recorded.",
+    "Article numbers were drafted from the French version and must be checked against the official JORADP text (French and Arabic) before review. The Arabic text is authoritative.",
+    "Check whether later amendments to Law 18-07, and implementing texts of the national authority (ANPDP), change these provisions.",
+    "Facts are statements supplied by the user; the pack cannot verify them."
+  ],
+  "files": {
+    "rules": "rules.json",
+    "tests": "tests.json"
+  },
+  "integrity": {
+    "rules.json": "sha256:9fc9bd4c008964820a55b0588e7c12219253efabf24d60afa04fcab13ccbdf41",
+    "tests.json": "sha256:46c08c9b84c9e9110fbafd1a88e18d364d726ef4f1f3fc0556da90d2bb1693f5"
+  }
+}

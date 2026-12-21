@@ -21,7 +21,8 @@
     "changeset": "changeset",
     "version-packages": "changeset version && pnpm -r run sync-version",
     "gate:alpha": "node scripts/alpha-smoke.mjs",
-    "gate:phase3": "node scripts/phase3-gate.mjs"
+    "gate:phase3": "node scripts/phase3-gate.mjs",
+    "gate:phase4": "node scripts/phase4-gate.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^3.2.0",
@@ -35,6 +36,7 @@
     "@worldcheck/core": "workspace:*",
     "@worldcheck/quality": "workspace:*",
     "@worldcheck/privacy": "workspace:*",
-    "@worldcheck/integrity": "workspace:*"
+    "@worldcheck/integrity": "workspace:*",
+    "@worldcheck/packs": "workspace:*"
   }
 }

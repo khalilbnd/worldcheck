@@ -88,3 +88,23 @@ describe('formatReport', () => {
     expect(text).toContain('Context: 0 facts provided');
   });
 });
+
+describe('draft warning', () => {
+  it('warns when results come from draft rules', async () => {
+    const registry = new RuleRegistry();
+    registry.registerAll([
+      codeRule('d.one', { outcome: 'pass' }, { status: 'draft' }),
+      codeRule('d.two', { outcome: 'not_applicable' }, { status: 'draft' }),
+    ]);
+    const engine = new Engine({ registry, clock });
+    const included = await engine.evaluate({}, {}, { includeDraft: true });
+    expect(formatReport(included)).toContain(
+      'Warning: 1 result comes from draft rules that have not been reviewed.',
+    );
+    registry.register(codeRule('d.three', { outcome: 'fail' }, { status: 'draft' }));
+    const two = await engine.evaluate({}, {}, { includeDraft: true });
+    expect(formatReport(two)).toContain('Warning: 2 results come from draft rules');
+    const excluded = await engine.evaluate();
+    expect(formatReport(excluded)).not.toContain('Warning:');
+  });
+});

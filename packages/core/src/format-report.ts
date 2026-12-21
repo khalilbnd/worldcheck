@@ -121,6 +121,22 @@ export function formatReport(report: EvaluationReport, options: FormatReportOpti
   const sev = Object.entries(summary.failuresBySeverity).filter(([, n]) => n > 0);
   if (sev.length > 0)
     lines.push(`Failures by severity: ${sev.map(([s, n]) => `${s} ${n}`).join(', ')}`);
+  // Results from rules nobody has reviewed yet must not read as settled.
+  const unreviewed = report.findings.filter(
+    (f) =>
+      f.lifecycle === 'draft' &&
+      f.outcome !== 'not_applicable' &&
+      !(f.outcome === 'not_assessed' && f.reason?.code === 'excluded_draft'),
+  ).length;
+  if (unreviewed > 0) {
+    lines.push(
+      ...wrap(
+        `Warning: ${unreviewed} result${unreviewed === 1 ? ' comes' : 's come'} from draft rules that have not been reviewed. Treat them as a starting point for review, not as conclusions.`,
+        width,
+        '',
+      ),
+    );
+  }
 
   for (const section of SECTIONS) {
     const findings = report.findings.filter((f) => f.outcome === section.outcome);

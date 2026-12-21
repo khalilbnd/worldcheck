@@ -36,6 +36,10 @@ jobs:
         run: pnpm gate:alpha
       - name: Phase 3 gate (privacy and integrity in one report)
         run: pnpm gate:phase3
+      - name: Phase 4 gate (EU and Algeria rule packs)
+        run: pnpm gate:phase4
+      - name: Rule packs are sealed
+        run: pnpm --filter @worldcheck/packs seal:check
 
   audit:
     name: Dependency audit

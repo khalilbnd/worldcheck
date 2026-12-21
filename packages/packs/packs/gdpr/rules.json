@@ -1,0 +1,217 @@
+[
+  {
+    "id": "gdpr.lawful-basis",
+    "version": "0.1.0",
+    "domain": "privacy",
+    "title": "A lawful basis for processing is recorded",
+    "description": "The recorded lawful basis (fact privacy.lawfulBasis) is one of the six bases in Article 6(1).",
+    "severity": "high",
+    "status": "draft",
+    "check": {
+      "type": "fact",
+      "fact": "privacy.lawfulBasis",
+      "in": [
+        "consent",
+        "contract",
+        "legal-obligation",
+        "vital-interests",
+        "public-task",
+        "legitimate-interests"
+      ]
+    },
+    "references": [
+      { "source": "gdpr", "citation": "Art. 6(1)", "title": "Lawfulness of processing" }
+    ],
+    "remediation": "Identify and record the lawful basis for each processing purpose."
+  },
+  {
+    "id": "gdpr.special-category-condition",
+    "version": "0.1.0",
+    "domain": "privacy",
+    "title": "A condition is recorded for special-category data",
+    "description": "When fields look like special-category data, a condition under Article 9(2) is recorded (fact privacy.specialCategoryBasis).",
+    "severity": "high",
+    "status": "draft",
+    "check": {
+      "type": "personal-data",
+      "categories": ["special."],
+      "then": { "fact": "privacy.specialCategoryBasis", "nonEmpty": true }
+    },
+    "references": [
+      {
+        "source": "gdpr",
+        "citation": "Art. 9(1)",
+        "title": "Processing of special categories of personal data"
+      },
+      { "source": "gdpr", "citation": "Art. 9(2)" }
+    ],
+    "remediation": "Record the Article 9(2) condition that applies, or stop processing the data."
+  },
+  {
+    "id": "gdpr.storage-limitation",
+    "version": "0.1.0",
+    "domain": "privacy",
+    "title": "A retention period is defined",
+    "description": "A retention period in days is recorded (fact privacy.retentionDays). Whether records exceed it is checked by privacy.retention.period.",
+    "severity": "medium",
+    "status": "draft",
+    "check": { "type": "fact", "fact": "privacy.retentionDays", "min": 1 },
+    "references": [{ "source": "gdpr", "citation": "Art. 5(1)(e)", "title": "Storage limitation" }],
+    "remediation": "Define how long the data is kept and record the period."
+  },
+  {
+    "id": "gdpr.records-of-processing",
+    "version": "0.1.0",
+    "domain": "privacy",
+    "title": "A record of processing activities is maintained",
+    "description": "The organization states that it maintains a record of processing activities (fact privacy.recordsOfProcessing).",
+    "severity": "medium",
+    "status": "draft",
+    "check": { "type": "fact", "fact": "privacy.recordsOfProcessing", "equals": true },
+    "references": [
+      { "source": "gdpr", "citation": "Art. 30(1)", "title": "Records of processing activities" }
+    ],
+    "remediation": "Create and maintain a record of processing activities."
+  },
+  {
+    "id": "gdpr.categories-recorded",
+    "version": "0.1.0",
+    "domain": "privacy",
+    "title": "Detected personal data categories are recorded",
+    "description": "When personal data is detected, the categories of personal data are listed (fact privacy.declaredFields).",
+    "severity": "medium",
+    "status": "draft",
+    "check": {
+      "type": "personal-data",
+      "then": { "fact": "privacy.declaredFields", "nonEmpty": true }
+    },
+    "references": [{ "source": "gdpr", "citation": "Art. 30(1)(c)" }],
+    "remediation": "List the categories of personal data in the record of processing activities."
+  },
+  {
+    "id": "gdpr.dpo-designated",
+    "version": "0.1.0",
+    "domain": "privacy",
+    "title": "A data protection officer is designated where required",
+    "description": "When the organization has determined that a DPO is required (fact privacy.dpo.required), one is designated (fact privacy.dpo.designated).",
+    "severity": "medium",
+    "status": "draft",
+    "check": {
+      "type": "fact",
+      "fact": "privacy.dpo.designated",
+      "equals": true,
+      "when": { "fact": "privacy.dpo.required", "equals": true }
+    },
+    "references": [
+      {
+        "source": "gdpr",
+        "citation": "Art. 37(1)",
+        "title": "Designation of the data protection officer"
+      }
+    ],
+    "remediation": "Designate a data protection officer and publish their contact details."
+  },
+  {
+    "id": "gdpr.dpia-special-category",
+    "version": "0.1.0",
+    "domain": "privacy",
+    "title": "An impact assessment covers large-scale special-category processing",
+    "description": "When special-category data is detected and the processing is large-scale (fact processing.largeScale), a data protection impact assessment is completed (fact privacy.dpia.completed).",
+    "severity": "high",
+    "status": "draft",
+    "check": {
+      "type": "personal-data",
+      "categories": ["special."],
+      "when": { "fact": "processing.largeScale", "equals": true },
+      "then": { "fact": "privacy.dpia.completed", "equals": true }
+    },
+    "references": [
+      {
+        "source": "gdpr",
+        "citation": "Art. 35(3)(b)",
+        "title": "Data protection impact assessment"
+      }
+    ],
+    "remediation": "Carry out a data protection impact assessment before continuing the processing."
+  },
+  {
+    "id": "gdpr.breach-notification-window",
+    "version": "0.1.0",
+    "domain": "privacy",
+    "title": "The breach procedure notifies the authority within 72 hours",
+    "description": "The incident procedure's deadline for notifying the supervisory authority (fact privacy.breachNotificationHours) is at most 72 hours.",
+    "severity": "high",
+    "status": "draft",
+    "check": { "type": "fact", "fact": "privacy.breachNotificationHours", "min": 0, "max": 72 },
+    "references": [
+      {
+        "source": "gdpr",
+        "citation": "Art. 33(1)",
+        "title": "Notification of a personal data breach to the supervisory authority"
+      }
+    ],
+    "remediation": "Set the procedure's notification deadline to 72 hours or less after becoming aware of a breach."
+  },
+  {
+    "id": "gdpr.transfer-safeguards",
+    "version": "0.1.0",
+    "domain": "privacy",
+    "title": "Transfers outside the EU rely on a recognised mechanism",
+    "description": "When data is transferred outside the jurisdiction (fact transfers.outsideJurisdiction), the recorded mechanism (fact transfers.mechanism) is an adequacy decision, appropriate safeguards, binding corporate rules or a derogation.",
+    "severity": "high",
+    "status": "draft",
+    "check": {
+      "type": "fact",
+      "fact": "transfers.mechanism",
+      "in": [
+        "adequacy-decision",
+        "standard-contractual-clauses",
+        "binding-corporate-rules",
+        "other-appropriate-safeguards",
+        "derogation"
+      ],
+      "when": { "fact": "transfers.outsideJurisdiction", "equals": true }
+    },
+    "references": [
+      { "source": "gdpr", "citation": "Art. 44", "title": "General principle for transfers" },
+      { "source": "gdpr", "citation": "Art. 45" },
+      { "source": "gdpr", "citation": "Art. 46" },
+      { "source": "gdpr", "citation": "Art. 47" },
+      { "source": "gdpr", "citation": "Art. 49" }
+    ],
+    "remediation": "Put a transfer mechanism in place and record it."
+  },
+  {
+    "id": "gdpr.security-encryption",
+    "version": "0.1.0",
+    "domain": "privacy",
+    "title": "Personal data is encrypted at rest",
+    "description": "The organization states that stored personal data is encrypted (fact security.encryptionAtRest). Article 32 requires measures appropriate to the risk; encryption is one it names.",
+    "severity": "medium",
+    "status": "draft",
+    "check": { "type": "fact", "fact": "security.encryptionAtRest", "equals": true },
+    "references": [
+      { "source": "gdpr", "citation": "Art. 32(1)(a)", "title": "Security of processing" }
+    ],
+    "remediation": "Encrypt stored personal data, or document why other measures are appropriate to the risk."
+  },
+  {
+    "id": "gdpr.transparency-notice",
+    "version": "0.1.0",
+    "domain": "privacy",
+    "title": "People are informed about the processing",
+    "description": "The organization states that a privacy notice is provided when data is collected (fact privacy.noticeProvided).",
+    "severity": "medium",
+    "status": "draft",
+    "check": { "type": "fact", "fact": "privacy.noticeProvided", "equals": true },
+    "references": [
+      {
+        "source": "gdpr",
+        "citation": "Art. 13",
+        "title": "Information to be provided where personal data are collected from the data subject"
+      },
+      { "source": "gdpr", "citation": "Art. 14" }
+    ],
+    "remediation": "Provide a privacy notice with the information Articles 13 and 14 list."
+  }
+]

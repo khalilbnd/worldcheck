@@ -1,0 +1,7 @@
+id,first_name,last_name,email,phone,birth_date,national_id,iban,card_number,signup_date,last_activity,notes
+C001,Amina,Benali,amina.benali@example.com,+213 555 12 34 56,1988-04-12,DZ-1988041200123,DE89 3704 0044 0532 0130 00,,2023-02-01,2026-11-30,Prefers email contact
+C002,Lucas,Martin,lucas.martin@example.org,+33 6 12 34 56 78,1975-09-30,FR-1750930123456,FR14 2004 1010 0505 0001 3M02 606,,2022-06-15,2026-10-02,
+C003,Sara,Haddad,sara.haddad@example.net,+213 661 22 33 44,1992-01-05,DZ-1992010500456,DE89 3704 0044 0532 0130 01,4111 1111 1111 1111,2021-03-20,2022-01-15,Asked to call back on +213 770 11 22 33
+C004,Jonas,Weber,jonas.weber@example.de,+49 151 2345 6789,1969-12-01,DE-1969120100789,,,2024-09-09,2026-12-01,"Wrote from j.weber.private@example.com, wants invoices there"
+C005,Yacine,Ait Ali,yacine.aitali@example.com,+213 550 98 76 54,2001-07-21,DZ-2001072100321,,,2020-01-10,2023-05-05,
+C006,lucas,MARTIN,Lucas.Martin@example.org, +33 6 12 34 56 78,1975-09-30,FR-1750930123456,FR14 2004 1010 0505 0001 3M02 606,,2022-06-15,2026-10-02,

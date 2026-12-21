@@ -1,0 +1,16 @@
+{
+  "jurisdictions": ["EU"],
+  "purpose": "customer-relationship-management",
+  "facts": {
+    "privacy": {
+      "declaredFields": [
+        "customers.first_name",
+        "customers.last_name",
+        "customers.email",
+        "customers.phone",
+        "customers.birth_date"
+      ],
+      "retentionDays": 1095
+    }
+  }
+}

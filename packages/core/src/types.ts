@@ -328,6 +328,13 @@ export interface RuleExecutionContext {
 }
 
 /** Evidence a rule reports. Never put raw sensitive values here. */
+/** A place in the input that evidence points to. */
+export interface EvidenceLocation {
+  dataset?: string;
+  record?: number;
+  path?: string;
+}
+
 export interface EvidenceInput {
   /** Dataset name. */
   dataset?: string;
@@ -339,6 +346,18 @@ export interface EvidenceInput {
   maskedValue?: string;
   /** Short explanation. */
   note?: string;
+  /**
+   * What the evidence is about, as a dotted category such as `pii.email`,
+   * `integrity.orphan` or `classification.special`.
+   */
+  category?: string;
+  /**
+   * Confidence of a heuristic detection, from 0 to 1, rounded to two
+   * decimals. Absent for exact checks.
+   */
+  confidence?: number;
+  /** Other places involved, such as the record a duplicate repeats. At most 10. */
+  related?: EvidenceLocation[];
 }
 
 /** What a rule returns. */
@@ -421,6 +440,19 @@ export interface ReportSummary {
 }
 
 /** The parts of the context recorded in a report. Fact values are never copied. */
+/** A dataset as seen by the engine. */
+export interface InputSummary {
+  dataset: string;
+  /** Source format, for example `csv` or `json`, when the adapter recorded it. */
+  format?: string;
+  records: number;
+  /**
+   * `sha256:` hash of the records in canonical JSON, in order. Proves which
+   * data a report was produced from; it says nothing about whether the data is true.
+   */
+  fingerprint?: string;
+}
+
 export interface ContextSummary {
   jurisdictions?: string[];
   industry?: string;
@@ -450,6 +482,8 @@ export interface EvaluationReport {
   /** Plain-language meaning of `status`. */
   statusExplanation: string;
   summary: ReportSummary;
+  /** The datasets evaluated, sorted by name. */
+  inputs: InputSummary[];
   /** One finding per rule, sorted by domain, rule id and version. */
   findings: Finding[];
   /** Results are technical and policy evaluations, not legal advice or certification. */

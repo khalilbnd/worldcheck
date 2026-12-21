@@ -13,6 +13,7 @@
  * - Evidence carries dataset, record index, field path and a masked value.
  */
 import { canonicalJson } from './canonical-json.js';
+import { CHECKSUM_ALGORITHMS, checksumValid, isChecksumAlgorithm } from './checksums.js';
 import { InvalidCheckError } from './errors.js';
 import { compileExpression, parseIsoTimestamp, type CompiledExpression } from './expression.js';
 import { FORMAT_NAMES, isFormatName, matchesFormat, type FormatName } from './formats.js';
@@ -608,6 +609,8 @@ export const uniqueCheck = defineCheck({
             record: index,
             ...(path === undefined ? {} : { path }),
             note: `same ${label} as record ${first}`,
+            category: 'integrity.duplicate-key',
+            related: [{ dataset: ds.name, record: first }],
           });
         }
       });
@@ -712,6 +715,166 @@ export const recordCountCheck = defineCheck({
 });
 
 /** The check types every engine has by default. */
+/** Turns a key value into comparable text; undefined for values that cannot be keys. */
+function keyText(value: JsonValue | undefined, ignoreCase: boolean): string | undefined {
+  if (typeof value === 'string') return ignoreCase ? value.toLowerCase() : value;
+  if (typeof value === 'number') return Number.isFinite(value) ? String(value) : undefined;
+  if (typeof value === 'boolean') return String(value);
+  return undefined;
+}
+
+/**
+ * `reference`: every value of `field` (or the combined `fields`) exists in
+ * `target.dataset` at `target.field` (or `target.fields`). Numbers and text
+ * compare by their text, so `7` in JSON matches `"7"` from CSV. Missing and
+ * null references are skipped; use `required` to demand them.
+ */
+export const referenceCheck = defineCheck({
+  prepare(check) {
+    const p = new Params(check, ['field', 'fields', 'target', 'ignoreCase']);
+    const fields = p.selectors(true);
+    const ignoreCase = p.boolean('ignoreCase', false);
+    const target = p.raw('target');
+    let targetDataset: string | undefined;
+    let targetFields: { text: string; segments: PathSegment[] }[] = [];
+    if (target === null || typeof target !== 'object' || Array.isArray(target)) {
+      p.problem('"target" must be an object with "dataset" and "field" or "fields"');
+    } else {
+      const t = new Params({ type: 'reference', ...target }, ['field', 'fields']);
+      targetFields = t.selectors(false);
+      targetDataset = t.dataset;
+      if (targetDataset === undefined) p.problem('"target.dataset" is required');
+      try {
+        t.done();
+      } catch (error) {
+        for (const problem of (error as InvalidCheckError).problems)
+          p.problem(`target: ${problem}`);
+      }
+    }
+    if (fields.length > 1 && fields.some((f) => f.segments.some((s) => s.kind === 'wildcard'))) {
+      p.problem('wildcards are allowed only with a single "field"');
+    }
+    if (targetFields.length > 0 && fields.length > 0 && targetFields.length !== fields.length) {
+      p.problem('"fields" and "target.fields" must have the same length');
+    }
+    p.done();
+    return {
+      dataset: p.dataset,
+      fields,
+      ignoreCase,
+      target: { dataset: targetDataset as string, fields: targetFields },
+    };
+  },
+  run(params, ctx) {
+    const datasets = targetDatasets(ctx, params.dataset);
+    if (isResult(datasets)) return datasets;
+    const target = ctx.dataset(params.target.dataset);
+    if (target === undefined) {
+      return {
+        outcome: 'unknown',
+        message: `Dataset "${params.target.dataset}" was not supplied, so references to it cannot be checked.`,
+      };
+    }
+    const keyOf = (values: (JsonValue | undefined)[]): string | undefined => {
+      const parts: string[] = [];
+      for (const v of values) {
+        const k = keyText(v, params.ignoreCase);
+        if (k === undefined) return undefined;
+        parts.push(k);
+      }
+      return parts.length === 1 ? parts[0] : canonicalJson(parts);
+    };
+    const known = new Set<string>();
+    for (const record of target.records) {
+      const key = keyOf(
+        params.target.fields.map((f) => resolveSelector(record, f.segments)[0]?.value),
+      );
+      if (key !== undefined) known.add(key);
+    }
+    const tally = new Tally();
+    const label = params.fields.map((f) => `"${f.text}"`).join(' + ');
+    const targetLabel = params.target.fields.map((f) => `"${f.text}"`).join(' + ');
+    const what = `${label} must match ${targetLabel} in ${params.target.dataset}`;
+    for (const ds of datasets) {
+      ds.records.forEach((record, index) => {
+        if (params.fields.length === 1) {
+          const field = params.fields[0] as { segments: PathSegment[] };
+          for (const m of resolveSelector(record, field.segments)) {
+            if (m.value === undefined || m.value === null) continue;
+            const key = keyOf([m.value]);
+            const at = { dataset: ds.name, record: index, path: m.path };
+            if (key === undefined) tally.unsure({ ...at, note: 'not a usable key value' });
+            else if (known.has(key)) tally.pass();
+            else
+              tally.fail({
+                ...at,
+                maskedValue: maskValue(m.value),
+                note: `no matching record in ${params.target.dataset}`,
+                category: 'integrity.orphan',
+              });
+          }
+          return;
+        }
+        const values = params.fields.map((f) => resolveSelector(record, f.segments)[0]?.value);
+        if (values.some((v) => v === undefined || v === null)) return;
+        const key = keyOf(values);
+        const at = { dataset: ds.name, record: index };
+        if (key === undefined) tally.unsure({ ...at, note: 'not a usable key value' });
+        else if (known.has(key)) tally.pass();
+        else
+          tally.fail({
+            ...at,
+            note: `no matching record in ${params.target.dataset}`,
+            category: 'integrity.orphan',
+          });
+      });
+    }
+    return tally.result(what, 'references');
+  },
+});
+
+/** `checksum`: text values carry a correct check digit for `algorithm`. */
+export const checksumCheck = defineCheck({
+  prepare(check) {
+    const p = new Params(check, ['field', 'algorithm']);
+    const field = p.field();
+    const algorithm = p.raw('algorithm');
+    if (!isChecksumAlgorithm(algorithm)) {
+      p.problem(`"algorithm" must be one of ${CHECKSUM_ALGORITHMS.join(', ')}`);
+    }
+    p.done();
+    return {
+      dataset: p.dataset,
+      field: field as { text: string; segments: PathSegment[] },
+      algorithm: algorithm as (typeof CHECKSUM_ALGORITHMS)[number],
+    };
+  },
+  run(params, ctx) {
+    const datasets = targetDatasets(ctx, params.dataset);
+    if (isResult(datasets)) return datasets;
+    const tally = new Tally();
+    forEachValue(datasets, params.field.segments, true, (value, at) => {
+      let text: string | undefined;
+      if (typeof value === 'string') text = value;
+      else if (typeof value === 'number' && Number.isSafeInteger(value) && value >= 0)
+        text = String(value);
+      if (text === undefined) {
+        tally.unsure({ ...at, maskedValue: maskValue(value), note: 'not an identifier value' });
+      } else if (text.trim() === '') {
+        // Blank text is a missing value; `required` reports it.
+      } else if (checksumValid(params.algorithm, text)) tally.pass();
+      else
+        tally.fail({
+          ...at,
+          maskedValue: maskValue(value),
+          note: `${params.algorithm} check digit is wrong or the format is invalid`,
+          category: 'integrity.checksum',
+        });
+    });
+    return tally.result(`"${params.field.text}" has a valid ${params.algorithm} check digit`);
+  },
+});
+
 export const BUILTIN_CHECKS = {
   required: requiredCheck,
   type: typeCheck,
@@ -721,4 +884,6 @@ export const BUILTIN_CHECKS = {
   unique: uniqueCheck,
   expression: expressionCheck,
   'record-count': recordCountCheck,
+  reference: referenceCheck,
+  checksum: checksumCheck,
 } as const;

@@ -34,6 +34,8 @@ jobs:
         run: pnpm --filter @worldcheck/core gate
       - name: Phase 2 gate (packed alpha in a clean project)
         run: pnpm gate:alpha
+      - name: Phase 3 gate (privacy and integrity in one report)
+        run: pnpm gate:phase3
 
   audit:
     name: Dependency audit

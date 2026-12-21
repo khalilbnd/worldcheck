@@ -20,7 +20,8 @@
     "check": "pnpm format:check && turbo run lint typecheck test:coverage build",
     "changeset": "changeset",
     "version-packages": "changeset version && pnpm -r run sync-version",
-    "gate:alpha": "node scripts/alpha-smoke.mjs"
+    "gate:alpha": "node scripts/alpha-smoke.mjs",
+    "gate:phase3": "node scripts/phase3-gate.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^3.2.0",
@@ -30,6 +31,10 @@
     "prettier": "^3.10.3",
     "turbo": "^2.11.17",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.76.0"
+    "typescript-eslint": "^8.76.0",
+    "@worldcheck/core": "workspace:*",
+    "@worldcheck/quality": "workspace:*",
+    "@worldcheck/privacy": "workspace:*",
+    "@worldcheck/integrity": "workspace:*"
   }
 }

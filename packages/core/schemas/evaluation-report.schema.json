@@ -41,6 +41,13 @@
         "summary": {
           "$ref": "#/definitions/ReportSummary"
         },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/InputSummary"
+          },
+          "description": "The datasets evaluated, sorted by name."
+        },
         "findings": {
           "type": "array",
           "items": {
@@ -63,6 +70,7 @@
         "status",
         "statusExplanation",
         "summary",
+        "inputs",
         "findings",
         "disclaimer"
       ],
@@ -122,8 +130,7 @@
       "required": [
         "factsProvided"
       ],
-      "additionalProperties": false,
-      "description": "The parts of the context recorded in a report. Fact values are never copied."
+      "additionalProperties": false
     },
     "FactKey": {
       "type": "string",
@@ -219,6 +226,31 @@
       ],
       "additionalProperties": false,
       "description": "Counts of failed findings by severity."
+    },
+    "InputSummary": {
+      "type": "object",
+      "properties": {
+        "dataset": {
+          "type": "string"
+        },
+        "format": {
+          "type": "string",
+          "description": "Source format, for example `csv` or `json`, when the adapter recorded it."
+        },
+        "records": {
+          "type": "number"
+        },
+        "fingerprint": {
+          "type": "string",
+          "description": "`sha256:` hash of the records in canonical JSON, in order. Proves which data a report was produced from; it says nothing about whether the data is true."
+        }
+      },
+      "required": [
+        "dataset",
+        "records"
+      ],
+      "additionalProperties": false,
+      "description": "A dataset as seen by the engine."
     },
     "Finding": {
       "type": "object",
@@ -390,6 +422,21 @@
           "type": "string",
           "description": "Short explanation."
         },
+        "category": {
+          "type": "string",
+          "description": "What the evidence is about, as a dotted category such as `pii.email`, `integrity.orphan` or `classification.special`."
+        },
+        "confidence": {
+          "type": "number",
+          "description": "Confidence of a heuristic detection, from 0 to 1, rounded to two decimals. Absent for exact checks."
+        },
+        "related": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/EvidenceLocation"
+          },
+          "description": "Other places involved, such as the record a duplicate repeats. At most 10."
+        },
         "id": {
           "type": "string",
           "description": "Stable identifier, unique within the report."
@@ -400,6 +447,22 @@
       ],
       "additionalProperties": false,
       "description": "Evidence as recorded in a report."
+    },
+    "EvidenceLocation": {
+      "type": "object",
+      "properties": {
+        "dataset": {
+          "type": "string"
+        },
+        "record": {
+          "type": "number"
+        },
+        "path": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "A place in the input that evidence points to."
     },
     "Reference": {
       "type": "object",

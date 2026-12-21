@@ -232,6 +232,8 @@ describe('unique', () => {
         record: 2,
         path: 'id',
         note: 'same "id" as record 0',
+        category: 'integrity.duplicate-key',
+        related: [{ dataset: 'customers', record: 0 }],
       },
     ]);
     const composite = await check({ type: 'unique', fields: ['id', 'status'] });
@@ -305,6 +307,8 @@ describe('missing data', () => {
         unique: { type, field: 'id' },
         expression: { type, expression: 'id != null' },
         'record-count': { type, min: 1 },
+        reference: { type, field: 'id', target: { dataset: 'customers', field: 'id' } },
+        checksum: { type, field: 'id', algorithm: 'luhn' },
       };
       const f = await check(params[type] as DeclarativeCheck, []);
       expect([type, f.outcome, f.message]).toEqual([type, 'unknown', 'No data was supplied.']);

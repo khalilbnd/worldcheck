@@ -29,7 +29,7 @@ export default tseslint.config(
   },
   {
     // Library packages stay portable: no Node built-ins, no host globals beyond core's src/host.ts.
-    files: ['packages/core/src/**/*.ts', 'packages/quality/src/**/*.ts'],
+    files: ['packages/*/src/**/*.ts'],
     rules: {
       'no-restricted-imports': [
         'error',

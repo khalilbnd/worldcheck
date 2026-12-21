@@ -33,6 +33,7 @@ exports[`the example customer file > produces the expected findings (snapshot) 2
 "WorldCheck report: FAIL
 Generated 2026-12-21T09:00:00.000Z · as of 2026-12-21 · @worldcheck/core <version>
 Context: 0 facts provided
+Inputs: customers (csv, 9 records, sha256:8e4af438430a…)
 
 At least one check failed. See the failed findings and their remediation.
 

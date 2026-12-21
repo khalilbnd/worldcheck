@@ -2,7 +2,7 @@
  * Plain-text rendering of a report for terminals and logs. The output is
  * deterministic for a given report.
  */
-import type { EvaluationReport, Evidence, Finding, Outcome } from './types.js';
+import type { EvaluationReport, Evidence, EvidenceLocation, Finding, Outcome } from './types.js';
 
 export interface FormatReportOptions {
   /** Evidence lines shown per finding. Default 5. */
@@ -35,7 +35,7 @@ function wrap(text: string, width: number, indent: string): string[] {
   return lines;
 }
 
-function location(e: Evidence): string {
+function location(e: EvidenceLocation): string {
   const parts: string[] = [];
   if (e.dataset !== undefined) parts.push(e.dataset);
   if (e.record !== undefined) parts.push(`record ${e.record}`);
@@ -47,7 +47,15 @@ function evidenceLine(e: Evidence): string {
   const bits = [location(e)];
   if (e.maskedValue !== undefined) bits.push(`value ${e.maskedValue}`);
   if (e.note !== undefined) bits.push(e.note);
-  return bits.filter((b) => b !== '').join(' — ');
+  if (e.related !== undefined && e.related.length > 0) {
+    bits.push(`see ${e.related.map(location).join('; ')}`);
+  }
+  let line = bits.filter((b) => b !== '').join(' — ');
+  const tags: string[] = [];
+  if (e.category !== undefined) tags.push(e.category);
+  if (e.confidence !== undefined) tags.push(`confidence ${e.confidence.toFixed(2)}`);
+  if (tags.length > 0) line += ` [${tags.join(', ')}]`;
+  return line;
 }
 
 function detail(f: Finding, maxEvidence: number, width: number): string[] {
@@ -86,6 +94,19 @@ export function formatReport(report: EvaluationReport, options: FormatReportOpti
   if (context.purpose !== undefined) ctx.push(`purpose ${context.purpose}`);
   ctx.push(`${context.factsProvided.length} facts provided`);
   lines.push(`Context: ${ctx.join(' · ')}`);
+  // Older reports may lack `inputs`.
+  const inputs = (report.inputs as EvaluationReport['inputs'] | undefined) ?? [];
+  if (inputs.length > 0) {
+    const shown = inputs.map((i) => {
+      const facts = [
+        ...(i.format === undefined ? [] : [i.format]),
+        `${i.records} record${i.records === 1 ? '' : 's'}`,
+        ...(i.fingerprint === undefined ? [] : [`${i.fingerprint.slice(0, 19)}…`]),
+      ];
+      return `${i.dataset} (${facts.join(', ')})`;
+    });
+    lines.push(...wrap(`Inputs: ${shown.join(', ')}`, width, ''));
+  }
   const packs = Object.entries(report.rulesets);
   if (packs.length > 0)
     lines.push(`Rule packs: ${packs.map(([id, v]) => `${id}@${v}`).join(', ')}`);

@@ -181,6 +181,25 @@ function isoDateMs(value: string): number | null {
 }
 
 /** Builds the quality rules. */
+/**
+ * Names of a dataset's own identifier: `customer_id`, `customerid` and
+ * `customer-id` in a dataset called `customers`. A field named after another
+ * dataset (`customer_id` in `orders`) is a reference and may repeat.
+ */
+function ownIdNames(dataset: string): Set<string> {
+  const base = dataset.toLowerCase();
+  const singular = new Set([base]);
+  if (base.endsWith('ies')) singular.add(`${base.slice(0, -3)}y`);
+  if (base.endsWith('es')) singular.add(base.slice(0, -2));
+  if (base.endsWith('s')) singular.add(base.slice(0, -1));
+  const names = new Set<string>();
+  for (const s of singular) {
+    if (s === '') continue;
+    for (const sep of ['_', '', '-']) names.add(`${s}${sep}id`);
+  }
+  return names;
+}
+
 export function qualityRules(options: QualityOptions = {}): CodeRule[] {
   const threshold = options.missingValueThreshold ?? 0.2;
   if (!(threshold >= 0 && threshold <= 1)) {
@@ -505,7 +524,7 @@ export function qualityRules(options: QualityOptions = {}): CodeRule[] {
         id: 'quality.ids.unique',
         title: 'Identifiers are unique',
         description:
-          'Top-level fields named id, _id, uuid or guid must not repeat within a dataset.',
+          'Top-level fields named id, _id, uuid or guid, or named after the dataset (customer_id in customers), must not repeat within a dataset.',
         severity: 'high',
         remediation: 'Give every record its own identifier.',
       },
@@ -514,8 +533,10 @@ export function qualityRules(options: QualityOptions = {}): CodeRule[] {
         return overDatasets(
           ctx,
           (ds, tally) => {
+            const own = ownIdNames(ds.name);
             for (const field of topLevelFields(ds)) {
-              if (!['id', '_id', 'uuid', 'guid'].includes(field.toLowerCase())) continue;
+              const lower = field.toLowerCase();
+              if (!['id', '_id', 'uuid', 'guid'].includes(lower) && !own.has(lower)) continue;
               found = true;
               const seen = new Map<string, number>();
               ds.records.forEach((r, i) => {

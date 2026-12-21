@@ -1,0 +1,10 @@
+{
+  "datasets": [
+    { "name": "customers", "path": "../customers-orders/customers.csv" },
+    { "name": "orders", "path": "../customers-orders/orders.csv" }
+  ],
+  "facts": "facts.json",
+  "includeDraft": true,
+  "asOf": "2026-12-21",
+  "failOn": "review"
+}

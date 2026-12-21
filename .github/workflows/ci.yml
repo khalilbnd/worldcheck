@@ -38,6 +38,8 @@ jobs:
         run: pnpm gate:phase3
       - name: Phase 4 gate (EU and Algeria rule packs)
         run: pnpm gate:phase4
+      - name: Phase 5 gate (newcomer quick start, CLI and examples)
+        run: pnpm gate:phase5
       - name: Rule packs are sealed
         run: pnpm --filter @worldcheck/packs seal:check
 

@@ -10,3 +10,4 @@
 | [006](006-json-schema-validator.md) | JSON Schema validator without code generation                 | Accepted |
 | [007](007-hashing.md)               | Built-in SHA-256 for fingerprints and pseudonyms              | Accepted |
 | [008](008-rule-packs.md)            | Rule packs are sealed data, draft until a person reviews them | Accepted |
+| [009](009-cli-reports-audit.md)     | Command line, HTML reports and audit records                  | Accepted |

@@ -1,0 +1,224 @@
+{
+  "$id": "urn:worldcheck:schema:finding:1.0",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/Finding",
+  "definitions": {
+    "Finding": {
+      "type": "object",
+      "properties": {
+        "ruleId": {
+          "$ref": "#/definitions/RuleId"
+        },
+        "ruleVersion": {
+          "$ref": "#/definitions/SemVer"
+        },
+        "domain": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "severity": {
+          "$ref": "#/definitions/Severity"
+        },
+        "lifecycle": {
+          "$ref": "#/definitions/LifecycleStatus",
+          "description": "Lifecycle status of the rule that produced this finding."
+        },
+        "outcome": {
+          "$ref": "#/definitions/Outcome"
+        },
+        "message": {
+          "type": "string"
+        },
+        "reason": {
+          "$ref": "#/definitions/FindingReason"
+        },
+        "missingFacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/FactKey"
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Evidence"
+          }
+        },
+        "evidenceOmitted": {
+          "type": "number",
+          "description": "Number of evidence items dropped because of the per-finding limit."
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Reference"
+          }
+        },
+        "remediation": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "ruleId",
+        "ruleVersion",
+        "domain",
+        "title",
+        "severity",
+        "lifecycle",
+        "outcome",
+        "message",
+        "evidence",
+        "references"
+      ],
+      "additionalProperties": false,
+      "description": "The result of one rule in one run."
+    },
+    "RuleId": {
+      "type": "string",
+      "description": "Rule identifier: lowercase, dot-separated segments, for example `quality.required-field` or `gdpr.art30.records-of-processing`.",
+      "pattern": "^[a-z0-9]+(?:[-_][a-z0-9]+)*(?:\\.[a-z0-9]+(?:[-_][a-z0-9]+)*)*$",
+      "maxLength": 128
+    },
+    "SemVer": {
+      "type": "string",
+      "description": "Semantic version, for example `1.0.0` or `1.1.0-beta.1`.",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$"
+    },
+    "Severity": {
+      "type": "string",
+      "enum": [
+        "info",
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ],
+      "description": "How serious a failure of the rule is."
+    },
+    "LifecycleStatus": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "reviewed",
+        "approved",
+        "deprecated"
+      ],
+      "description": "Review lifecycle of a rule. Draft rules are excluded unless opted in."
+    },
+    "Outcome": {
+      "type": "string",
+      "enum": [
+        "pass",
+        "fail",
+        "unknown",
+        "not_assessed",
+        "not_applicable"
+      ],
+      "description": "Result of one rule.\n\n- `pass`: the rule ran and its technical condition holds.\n- `fail`: the rule ran and its technical condition does not hold.\n- `unknown`: the rule could not decide, usually because a required fact   was not supplied. Never treated as a pass.\n- `not_assessed`: the rule was not run (excluded, errored, timed out, or a   prerequisite did not pass). The `reason` says why.\n- `not_applicable`: the rule does not apply to this context   (jurisdiction, industry, purpose or effective dates)."
+    },
+    "FindingReason": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "$ref": "#/definitions/ReasonCode"
+        },
+        "detail": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code"
+      ],
+      "additionalProperties": false,
+      "description": "Why the engine, rather than the rule, decided the outcome."
+    },
+    "ReasonCode": {
+      "type": "string",
+      "enum": [
+        "missing_context",
+        "out_of_scope",
+        "not_yet_effective",
+        "no_longer_effective",
+        "excluded_draft",
+        "excluded_deprecated",
+        "dependency_missing",
+        "dependency_not_passed",
+        "dependency_not_applicable",
+        "dependency_excluded",
+        "rule_error",
+        "timeout",
+        "invalid_result",
+        "unsupported_check"
+      ],
+      "description": "Why a finding has the outcome it has, when the rule itself did not decide.\n\n- `missing_context`: a required fact or context field was not supplied.\n- `out_of_scope`: jurisdiction, industry or purpose does not match.\n- `not_yet_effective` / `no_longer_effective`: outside the rule's dates.\n- `excluded_draft` / `excluded_deprecated`: lifecycle excluded by options.\n- `dependency_missing`: a prerequisite rule is not registered.\n- `dependency_not_passed`: a prerequisite rule did not pass.\n- `dependency_not_applicable`: a prerequisite rule did not apply.\n- `dependency_excluded`: a prerequisite rule was excluded by options.\n- `rule_error`: the rule threw an error.\n- `timeout`: the rule exceeded its time limit.\n- `invalid_result`: the rule returned something that is not a valid result.\n- `unsupported_check`: no handler is registered for a declarative check type."
+    },
+    "FactKey": {
+      "type": "string",
+      "description": "Fact key: dot-separated path into `EvaluationContext.facts`, for example `organization.retention.periodDays`.",
+      "pattern": "^[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)*$",
+      "maxLength": 256
+    },
+    "Evidence": {
+      "type": "object",
+      "properties": {
+        "dataset": {
+          "type": "string",
+          "description": "Dataset name."
+        },
+        "record": {
+          "type": "number",
+          "description": "Zero-based record index within the dataset."
+        },
+        "path": {
+          "type": "string",
+          "description": "Field path, for example `customer.email` or `items[2].price`."
+        },
+        "maskedValue": {
+          "type": "string",
+          "description": "Masked representation of the value, never the raw value."
+        },
+        "note": {
+          "type": "string",
+          "description": "Short explanation."
+        },
+        "id": {
+          "type": "string",
+          "description": "Stable identifier, unique within the report."
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false,
+      "description": "Evidence as recorded in a report."
+    },
+    "Reference": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "description": "Short name of the source, for example `GDPR` or `Law 18-07`."
+        },
+        "citation": {
+          "type": "string",
+          "description": "Location inside the source, for example `Art. 5(1)(e)`."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the cited provision or document."
+        },
+        "url": {
+          "type": "string",
+          "description": "Link to the official text."
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "additionalProperties": false,
+      "description": "A citation to the source a rule is based on."
+    }
+  }
+}

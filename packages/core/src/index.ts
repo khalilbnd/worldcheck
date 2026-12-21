@@ -26,7 +26,7 @@ export {
   validateContext,
   validateRule,
 } from './validate.js';
-export { DISCLAIMER, explainStatus, overallStatus, summarize } from './report.js';
+export { DISCLAIMER, compareStrings, explainStatus, overallStatus, summarize } from './report.js';
 export { FACT_KEY_PATTERN, listFactKeys, lookupFact } from './facts.js';
 export { compareSemver, isSemver } from './semver.js';
 export { canonicalJson } from './canonical-json.js';
@@ -90,3 +90,31 @@ export {
   type TextSource,
 } from './input-csv.js';
 export { formatReport, type FormatReportOptions } from './format-report.js';
+export {
+  Sha256,
+  canonicalHash,
+  datasetFingerprint,
+  fingerprintRecords,
+  hmacSha256Hex,
+  sha256Hex,
+  utf8Encode,
+} from './hash.js';
+export {
+  CHECKSUM_ALGORITHMS,
+  checksumValid,
+  gtinValid,
+  ibanValid,
+  isChecksumAlgorithm,
+  isbn10Valid,
+  isbn13Valid,
+  luhnValid,
+  type ChecksumAlgorithm,
+} from './checksums.js';
+export {
+  anyToken,
+  isBlank,
+  leavesOf,
+  nameTokens,
+  topLevelFields,
+  type NameMatcher,
+} from './fields.js';

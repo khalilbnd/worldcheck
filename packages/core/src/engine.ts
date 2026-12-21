@@ -7,6 +7,7 @@ import {
   WorldCheckError,
 } from './errors.js';
 import { listFactKeys, lookupFact } from './facts.js';
+import { datasetFingerprint } from './hash.js';
 import { clearHostTimeout, createAbortController, setHostTimeout } from './host.js';
 import { RuleRegistry, assessApplicability, type RuleSelector } from './registry.js';
 import {
@@ -25,7 +26,9 @@ import type {
   EvaluationInput,
   EvaluationReport,
   EvidenceInput,
+  EvidenceLocation,
   Finding,
+  InputSummary,
   FindingReason,
   Outcome,
   ReasonCode,
@@ -59,6 +62,11 @@ export interface EngineOptions {
   checkHandlers?: Readonly<Record<string, CheckHandler>>;
   /** Register the built-in check types (`required`, `type`, `format`, …). Default true. */
   builtinChecks?: boolean;
+  /**
+   * Put a SHA-256 fingerprint of each dataset in the report's `inputs`.
+   * Default true. Hashing reads every record once.
+   */
+  fingerprintInputs?: boolean;
 }
 
 /** Options for one run. */
@@ -73,6 +81,7 @@ const OUTCOMES: readonly Outcome[] = ['pass', 'fail', 'unknown', 'not_assessed',
 const CHECK_TYPE_PATTERN = /^[a-z][a-z0-9-]*$/;
 const MAX_MASKED_LENGTH = 256;
 const MAX_TEXT_LENGTH = 2_000;
+const MAX_RELATED = 10;
 
 const DEFAULT_MESSAGES: Record<Outcome, string> = {
   pass: 'Check passed.',
@@ -140,6 +149,7 @@ export class Engine {
   readonly #concurrency: number;
   readonly #maxEvidence: number;
   readonly #exposeErrors: boolean;
+  readonly #fingerprint: boolean;
   readonly #handlers = new Map<string, CheckHandler>();
 
   constructor(options: EngineOptions = {}) {
@@ -159,6 +169,7 @@ export class Engine {
       'maxEvidencePerFinding',
     );
     this.#exposeErrors = options.exposeErrorMessages ?? false;
+    this.#fingerprint = options.fingerprintInputs ?? true;
     if (options.builtinChecks !== false) {
       for (const [type, handler] of Object.entries(BUILTIN_CHECKS)) {
         this.registerCheckType(type, handler);
@@ -243,6 +254,7 @@ export class Engine {
       status,
       statusExplanation: explainStatus(status),
       summary: summarize(findings),
+      inputs: this.#summarizeInputs(datasets),
       findings,
       disclaimer: DISCLAIMER,
     };
@@ -256,6 +268,19 @@ export class Engine {
       handlers: new Map(this.#handlers),
       concurrency: this.#concurrency,
     };
+  }
+
+  #summarizeInputs(datasets: ReadonlyMap<string, Dataset>): InputSummary[] {
+    return [...datasets.keys()].sort(compareStrings).map((name) => {
+      const dataset = datasets.get(name) as Dataset;
+      const format = dataset.source?.format;
+      const summary: InputSummary =
+        typeof format === 'string'
+          ? { dataset: name, format: truncate(format, 64), records: dataset.records.length }
+          : { dataset: name, records: dataset.records.length };
+      if (this.#fingerprint) summary.fingerprint = datasetFingerprint(dataset);
+      return summary;
+    });
   }
 
   #indexDatasets(input: EvaluationInput): Map<string, Dataset> {
@@ -625,7 +650,7 @@ class Run {
 function normalizeEvidence(item: unknown): EvidenceInput | undefined {
   if (!isRecord(item)) return undefined;
   const out: EvidenceInput = {};
-  const { dataset, record, path, maskedValue, note } = item;
+  const { dataset, record, path, maskedValue, note, category, confidence, related } = item;
   if (dataset !== undefined) {
     if (typeof dataset !== 'string') return undefined;
     out.dataset = truncate(dataset, MAX_TEXT_LENGTH);
@@ -646,6 +671,43 @@ function normalizeEvidence(item: unknown): EvidenceInput | undefined {
     if (typeof note !== 'string') return undefined;
     out.note = truncate(note, MAX_TEXT_LENGTH);
   }
+  if (category !== undefined) {
+    if (typeof category !== 'string') return undefined;
+    out.category = truncate(category, 128);
+  }
+  if (confidence !== undefined) {
+    if (typeof confidence !== 'number' || !(confidence >= 0 && confidence <= 1)) return undefined;
+    out.confidence = Math.round(confidence * 100) / 100;
+  }
+  if (related !== undefined) {
+    if (!Array.isArray(related)) return undefined;
+    const locations: EvidenceLocation[] = [];
+    for (const r of (related as unknown[]).slice(0, MAX_RELATED)) {
+      const loc = normalizeLocation(r);
+      if (loc === undefined) return undefined;
+      locations.push(loc);
+    }
+    out.related = locations;
+  }
+  return out;
+}
+
+function normalizeLocation(item: unknown): EvidenceLocation | undefined {
+  if (!isRecord(item)) return undefined;
+  const out: EvidenceLocation = {};
+  const { dataset, record, path } = item;
+  if (dataset !== undefined) {
+    if (typeof dataset !== 'string') return undefined;
+    out.dataset = truncate(dataset, MAX_TEXT_LENGTH);
+  }
+  if (record !== undefined) {
+    if (typeof record !== 'number' || !Number.isInteger(record) || record < 0) return undefined;
+    out.record = record;
+  }
+  if (path !== undefined) {
+    if (typeof path !== 'string') return undefined;
+    out.path = truncate(path, MAX_TEXT_LENGTH);
+  }
   return out;
 }
 
@@ -655,6 +717,7 @@ function sortEvidence(evidence: readonly EvidenceInput[]): EvidenceInput[] {
       compareStrings(a.dataset ?? '', b.dataset ?? '') ||
       (a.record ?? -1) - (b.record ?? -1) ||
       compareStrings(a.path ?? '', b.path ?? '') ||
+      compareStrings(a.category ?? '', b.category ?? '') ||
       compareStrings(a.note ?? '', b.note ?? '') ||
       compareStrings(a.maskedValue ?? '', b.maskedValue ?? ''),
   );

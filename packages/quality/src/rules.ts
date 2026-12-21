@@ -25,15 +25,13 @@ import {
   type RuleExecutionContext,
   type RuleResult,
   type Severity,
-} from '@worldcheck/core';
-import {
   anyToken,
   isBlank,
   leavesOf,
   nameTokens,
   topLevelFields,
   type NameMatcher,
-} from './fields.js';
+} from '@worldcheck/core';
 
 /** Version shared by the rules in this release of the package. */
 export const QUALITY_RULES_VERSION = '0.1.0';

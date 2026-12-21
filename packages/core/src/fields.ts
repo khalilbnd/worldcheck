@@ -1,8 +1,9 @@
 /**
- * Field helpers shared by the quality rules: cached leaf listings and
+ * Field helpers for heuristic rules: cached leaf listings and
  * field-name heuristics.
  */
-import { listLeaves, type Dataset, type FieldLeaf, type JsonValue } from '@worldcheck/core';
+import { listLeaves, type FieldLeaf } from './paths.js';
+import type { Dataset, JsonValue } from './types.js';
 
 const leafCache = new WeakMap<readonly unknown[], FieldLeaf[][]>();
 

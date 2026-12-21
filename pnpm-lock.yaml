@@ -194,6 +194,18 @@ importers:
       '@types/node':
         specifier: ^24.19.5
         version: 24.19.5
+      '@worldcheck/core':
+        specifier: workspace:*
+        version: link:packages/core
+      '@worldcheck/integrity':
+        specifier: workspace:*
+        version: link:packages/integrity
+      '@worldcheck/privacy':
+        specifier: workspace:*
+        version: link:packages/privacy
+      '@worldcheck/quality':
+        specifier: workspace:*
+        version: link:packages/quality
       eslint:
         specifier: ^10.17.0
         version: 10.17.0
@@ -227,6 +239,50 @@ importers:
       ts-json-schema-generator:
         specifier: ^3.0.0
         version: 3.0.0
+      tsdown:
+        specifier: ^0.23.11
+        version: 0.23.11(typescript@6.0.3)
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@24.19.5)(@vitest/coverage-v8@5.1.2)(vite@8.4.4(@types/node@24.19.5)(yaml@2.9.1))
+
+  packages/integrity:
+    dependencies:
+      '@worldcheck/core':
+        specifier: workspace:^
+        version: link:../core
+    devDependencies:
+      '@types/node':
+        specifier: ^24.19.5
+        version: 24.19.5
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      tsdown:
+        specifier: ^0.23.11
+        version: 0.23.11(typescript@6.0.3)
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@24.19.5)(@vitest/coverage-v8@5.1.2)(vite@8.4.4(@types/node@24.19.5)(yaml@2.9.1))
+
+  packages/privacy:
+    dependencies:
+      '@worldcheck/core':
+        specifier: workspace:^
+        version: link:../core
+    devDependencies:
+      '@types/node':
+        specifier: ^24.19.5
+        version: 24.19.5
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
       tsdown:
         specifier: ^0.23.11
         version: 0.23.11(typescript@6.0.3)

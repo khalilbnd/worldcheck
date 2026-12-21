@@ -1,6 +1,6 @@
 {
   "name": "@worldcheck/quality",
-  "version": "0.1.0-alpha.0",
+  "version": "0.1.0-alpha.1",
   "description": "Data quality rules and the json-schema check type for WorldCheck.",
   "license": "Apache-2.0",
   "type": "module",

@@ -15,7 +15,12 @@ WorldCheck is an open-source TypeScript engine that evaluates data against quali
 
 ## Status
 
-Phase 1 (foundation) of the implementation plan: the core contracts, rule registry and evaluator. Data adapters, the quality, privacy and integrity domains, rule packs and the CLI follow in later phases.
+Phase 2 (data quality) of the implementation plan is in place, as an unpublished `0.1.0-alpha.0`:
+
+- `@worldcheck/core`: contracts, rule registry, evaluator, JSON and streaming CSV input, declarative checks, a safe expression language and a text report.
+- `@worldcheck/quality`: 19 data quality rules and a `json-schema` check type.
+
+Privacy and integrity, rule packs and the CLI follow in later phases.
 
 ## Quick look
 
@@ -50,9 +55,13 @@ Requires Node.js 22 or later and pnpm 12.
 pnpm install
 pnpm check      # format, lint, typecheck, tests with coverage, build
 pnpm --filter @worldcheck/core gate   # Phase 1 exit gate against the built package
+pnpm gate:alpha                       # Phase 2 exit gate: install the packed alpha in a clean project
 ```
 
+Try the [customer file example](examples/customers/README.md).
+
 - [Evaluator specification](docs/architecture/evaluator.md)
+- [Data quality guide](docs/guide/data-quality.md): input, field paths, declarative rules, quality rules
 - [Architecture decisions](docs/adr/README.md)
 - JSON Schemas: [`packages/core/schemas/`](packages/core/schemas/)
 

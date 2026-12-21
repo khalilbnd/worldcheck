@@ -1,0 +1,122 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the example customer file > produces the expected findings (snapshot) 1`] = `
+[
+  "fail           example.customers.lifetime-value (1)",
+  "pass           example.customers.required-fields (0)",
+  "pass           example.customers.signup-not-in-future (0)",
+  "fail           example.customers.status-values (1)",
+  "pass           example.customers.unique-email (0)",
+  "fail           quality.amounts.numeric (1)",
+  "fail           quality.country.codes (2)",
+  "fail           quality.currency.codes (1)",
+  "pass           quality.dataset.not-empty (0)",
+  "fail           quality.dates.format (1)",
+  "fail           quality.dates.plausible-birth-dates (1)",
+  "fail           quality.email.format (1)",
+  "pass           quality.fields.empty (0)",
+  "fail           quality.fields.missing-values (1)",
+  "pass           quality.fields.mixed-types (0)",
+  "fail           quality.ids.unique (1)",
+  "fail           quality.input.parse-issues (1)",
+  "fail           quality.phone.format (1)",
+  "pass           quality.records.blank (0)",
+  "pass           quality.records.duplicates (0)",
+  "fail           quality.url.format (1)",
+  "pass           quality.values.control-characters (0)",
+  "fail           quality.values.placeholders (1)",
+  "fail           quality.values.surrounding-whitespace (1)",
+]
+`;
+
+exports[`the example customer file > produces the expected findings (snapshot) 2`] = `
+"WorldCheck report: FAIL
+Generated 2026-12-21T09:00:00.000Z · as of 2026-12-21 · @worldcheck/core <version>
+Context: 0 facts provided
+
+At least one check failed. See the failed findings and their remediation.
+
+24 rules: 9 passed, 15 failed, 0 unknown, 0 not assessed, 0 not applicable
+Failures by severity: low 7, medium 7, high 1
+
+FAILED (15)
+  [medium] example.customers.lifetime-value  Lifetime value is zero or more
+      1 of 9 values fail: "lifetime_value" must be within min 0.
+      · customers › record 3 › lifetime_value — value 1***0 — not a number
+  [medium] example.customers.status-values  Customer status is active or paused
+      1 of 9 values fail: "status" must be one of "active", "paused".
+      · customers › record 5 › status — value c***d — not an allowed value
+      Fix: Map other statuses to active or paused, or extend the allowed list.
+  [medium] quality.amounts.numeric  Amounts and counts are plain numbers
+      1 of 9 values fail: amounts and counts are plain numbers (lifetime_value).
+      · customers › record 3 › lifetime_value — value 1***0 — not a plain number
+      Fix: Store amounts as plain numbers and keep the currency in its own field.
+  [low] quality.country.codes  Country codes are ISO 3166-1 alpha-2
+      2 of 9 values fail: country codes are iso 3166-1 alpha-2 (country).
+      · customers › record 3 › country — value **** — lower-case country code
+      · customers › record 6 › country — value I***y — not an ISO 3166-1 alpha-2 code
+      Fix: Use upper-case ISO 3166-1 alpha-2 codes.
+  [low] quality.currency.codes  Currency codes are ISO 4217
+      1 of 8 values fail: currency codes are iso 4217 (currency).
+      · customers › record 7 › currency — value **** — lower-case currency code
+      Fix: Use upper-case ISO 4217 codes.
+  [low] quality.dates.format  Dates use ISO 8601
+      1 of 18 values fail: dates use iso 8601 (birth_date, signup_date).
+      · customers › record 5 › birth_date — value 0***0 — not an ISO 8601 date
+      Fix: Store dates as YYYY-MM-DD, or as date-times with a time zone offset.
+  [medium] quality.dates.plausible-birth-dates  Birth dates are plausible
+      1 of 8 values fail: birth dates are plausible (birth_date).
+      · customers › record 3 › birth_date — value 2***1 — in the future
+      Fix: Correct the birth dates; check for swapped day and month or default values.
+  [medium] quality.email.format  Email addresses are well formed
+      1 of 9 values fail: email addresses are well formed (email).
+      · customers › record 2 › email — value s***m — not a valid email address
+      Fix: Correct or remove the malformed addresses.
+  [medium] quality.fields.missing-values  Fields are mostly filled in
+      1 of 12 fields fail: at most 20% of records may lack a value.
+      · customers › website — 66.7% of records have no value (6 of 9)
+      Fix: Fill in the missing values at the source, or mark the field as optional in your own
+      rules.
+  [high] quality.ids.unique  Identifiers are unique
+      1 of 9 records fail: identifiers must be unique.
+      · customers › record 4 › id — value **** — same value as record 1
+      Fix: Give every record its own identifier.
+  [medium] quality.input.parse-issues  Input was read without problems
+      1 input problem was found.
+      · customers › record 8 — ragged_row: Row has 10 fields; the header has 12 (line 10)
+      Fix: Fix the source file so every row has the header's number of fields and quotes are
+      balanced.
+  [low] quality.phone.format  Phone numbers are plausible
+      1 of 8 values fail: phone numbers are plausible (phone).
+      · customers › record 5 › phone — value **** — not a plausible phone number
+      Fix: Store phone numbers as text in E.164 form, for example +213555123456.
+  [low] quality.url.format  Web addresses are well formed
+      1 of 3 values fail: web addresses are well formed (website).
+      · customers › record 3 › website — value w***e — not an http(s) URL
+      Fix: Store full URLs including https://.
+  [low] quality.values.placeholders  No placeholder values
+      1 of 100 values fail: text must not be a placeholder.
+      · customers › record 5 › phone — value n/a — placeholder value
+      Fix: Replace placeholders with empty values, so they are counted as missing.
+  [low] quality.values.surrounding-whitespace  Text has no leading or trailing spaces
+      1 of 100 values fail: text has no leading or trailing spaces (birth_date, country, currency,
+      email, first_name, id, last_name, lifetime_value, … (12 fields)).
+      · customers › record 5 › last_name — value A*** — leading or trailing whitespace
+      Fix: Trim the values at the source.
+
+PASSED (9)
+  example.customers.required-fields  Every customer has an id, a name and an email
+  example.customers.signup-not-in-future  Signup date is not after the run date
+  example.customers.unique-email  No two customers share an email address
+  quality.dataset.not-empty  Datasets are not empty
+  quality.fields.empty  No field is empty in every record
+  quality.fields.mixed-types  Each field holds one type of value
+  quality.records.blank  No blank records
+  quality.records.duplicates  No exact duplicate records
+  quality.values.control-characters  Text has no control or invisible characters
+
+WorldCheck results are technical and policy evaluations of the data and facts supplied. They are not
+legal advice, not a legal compliance determination and not a certification. A "pass" means only that
+the assessed technical checks passed.
+"
+`;

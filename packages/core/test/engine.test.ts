@@ -454,7 +454,7 @@ describe('Engine: declarative checks', () => {
       declarativeRule('d.missing', { type: 'unknown-type' }),
     ]);
     engine.registerCheckType('always', (check) => ({ outcome: check['outcome'] as 'fail' }));
-    expect(engine.checkTypes()).toEqual(['always']);
+    expect(engine.checkTypes()).toContain('always');
     const { findings } = await engine.evaluate();
     expect(byId(findings, 'd.ok').outcome).toBe('fail');
     expect(byId(findings, 'd.missing').reason?.code).toBe('unsupported_check');

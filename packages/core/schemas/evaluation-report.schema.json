@@ -362,9 +362,10 @@
         "rule_error",
         "timeout",
         "invalid_result",
-        "unsupported_check"
+        "unsupported_check",
+        "invalid_check"
       ],
-      "description": "Why a finding has the outcome it has, when the rule itself did not decide.\n\n- `missing_context`: a required fact or context field was not supplied.\n- `out_of_scope`: jurisdiction, industry or purpose does not match.\n- `not_yet_effective` / `no_longer_effective`: outside the rule's dates.\n- `excluded_draft` / `excluded_deprecated`: lifecycle excluded by options.\n- `dependency_missing`: a prerequisite rule is not registered.\n- `dependency_not_passed`: a prerequisite rule did not pass.\n- `dependency_not_applicable`: a prerequisite rule did not apply.\n- `dependency_excluded`: a prerequisite rule was excluded by options.\n- `rule_error`: the rule threw an error.\n- `timeout`: the rule exceeded its time limit.\n- `invalid_result`: the rule returned something that is not a valid result.\n- `unsupported_check`: no handler is registered for a declarative check type."
+      "description": "Why a finding has the outcome it has, when the rule itself did not decide.\n\n- `missing_context`: a required fact or context field was not supplied.\n- `out_of_scope`: jurisdiction, industry or purpose does not match.\n- `not_yet_effective` / `no_longer_effective`: outside the rule's dates.\n- `excluded_draft` / `excluded_deprecated`: lifecycle excluded by options.\n- `dependency_missing`: a prerequisite rule is not registered.\n- `dependency_not_passed`: a prerequisite rule did not pass.\n- `dependency_not_applicable`: a prerequisite rule did not apply.\n- `dependency_excluded`: a prerequisite rule was excluded by options.\n- `rule_error`: the rule threw an error.\n- `timeout`: the rule exceeded its time limit.\n- `invalid_result`: the rule returned something that is not a valid result.\n- `unsupported_check`: no handler is registered for a declarative check type.\n- `invalid_check`: the declarative check's parameters are invalid."
     },
     "Evidence": {
       "type": "object",

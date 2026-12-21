@@ -1,0 +1,62 @@
+[
+  {
+    "id": "example.customers.required-fields",
+    "version": "1.0.0",
+    "domain": "quality",
+    "title": "Every customer has an id, a name and an email",
+    "severity": "high",
+    "status": "approved",
+    "check": {
+      "type": "required",
+      "dataset": "customers",
+      "fields": ["id", "first_name", "last_name", "email"]
+    },
+    "remediation": "Fill in the missing fields before importing."
+  },
+  {
+    "id": "example.customers.status-values",
+    "version": "1.0.0",
+    "domain": "quality",
+    "title": "Customer status is active or paused",
+    "severity": "medium",
+    "status": "approved",
+    "check": {
+      "type": "enum",
+      "dataset": "customers",
+      "field": "status",
+      "values": ["active", "paused"]
+    },
+    "remediation": "Map other statuses to active or paused, or extend the allowed list."
+  },
+  {
+    "id": "example.customers.unique-email",
+    "version": "1.0.0",
+    "domain": "quality",
+    "title": "No two customers share an email address",
+    "severity": "medium",
+    "status": "approved",
+    "check": { "type": "unique", "dataset": "customers", "field": "email", "ignoreCase": true }
+  },
+  {
+    "id": "example.customers.lifetime-value",
+    "version": "1.0.0",
+    "domain": "quality",
+    "title": "Lifetime value is zero or more",
+    "severity": "medium",
+    "status": "approved",
+    "check": { "type": "range", "dataset": "customers", "field": "lifetime_value", "min": 0 }
+  },
+  {
+    "id": "example.customers.signup-not-in-future",
+    "version": "1.0.0",
+    "domain": "quality",
+    "title": "Signup date is not after the run date",
+    "severity": "medium",
+    "status": "approved",
+    "check": {
+      "type": "expression",
+      "dataset": "customers",
+      "expression": "date(signup_date) <= as_of()"
+    }
+  }
+]

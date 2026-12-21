@@ -1,0 +1,10 @@
+id,first_name,last_name,email,phone,birth_date,country,signup_date,status,lifetime_value,currency,website
+C001,Amina,Benali,amina.benali@example.com,+213 555 12 34 56,1988-04-12,DZ,2024-01-15,active,1250.50,DZD,https://amina.example.com
+C002,Lucas,Martin,lucas.martin@example.fr,+33 6 12 34 56 78,1992-11-03,FR,2024-02-01,active,830.00,EUR,
+C003,Sara,Haddad,sara.haddad(at)example.com,0555-123-456,1975-07-30,DZ,2024-02-14,paused,99.90,DZD,
+C004,Jonas,Weber,jonas.weber@example.de,,2031-01-01,de,2024-03-02,active,"1,200.00",EUR,www.weber.example
+C002,Lucas,Martin,lucas.m@example.fr,+33 6 98 76 54 32,1992-11-03,FR,2024-03-09,active,15.00,EUR,
+C006,Yacine,Ait Ali ,yacine@example.com,N/A,03/05/1990,DZ,2024-03-21,closed,0,DZD,
+C007,Emma,Rossi,emma.rossi@example.it,+39 312 345 6789,1999-09-09,Italy,2024-04-02,active,410.75,EUR,https://emma.example.it
+C008,Karim,Mansouri,karim.mansouri@example.com,+213 661 00 00 00,1983-02-28,DZ,2024-04-18,active,2200.00,dzd,
+C009,Lina,Saidi,lina@example.com,+213 770 11 22 33,1995-06-17,DZ,2024-05-01,active,640.00

@@ -31,3 +31,62 @@ export { FACT_KEY_PATTERN, listFactKeys, lookupFact } from './facts.js';
 export { compareSemver, isSemver } from './semver.js';
 export { canonicalJson } from './canonical-json.js';
 export { ENGINE_NAME, ENGINE_VERSION } from './version.js';
+export { InvalidCheckError } from './errors.js';
+export {
+  BUILTIN_CHECKS,
+  Params,
+  Tally,
+  defineCheck,
+  targetDatasets,
+  type CheckDefinition,
+} from './checks.js';
+export {
+  ExpressionError,
+  MAX_EXPRESSION_LENGTH,
+  compileExpression,
+  parseIsoTimestamp,
+  type CompiledExpression,
+  type ExprValue,
+  type ExpressionEnv,
+} from './expression.js';
+export { FORMAT_NAMES, isFormatName, matchesFormat, type FormatName } from './formats.js';
+export { COUNTRY_CODES, CURRENCY_CODES } from './codes.js';
+export {
+  MAX_PATTERN_LENGTH,
+  MAX_REGEX_INPUT_LENGTH,
+  UnsafeRegexError,
+  checkPatternSafety,
+  compileSafeRegex,
+  isSafePattern,
+  safeTest,
+} from './safe-regex.js';
+export {
+  SelectorError,
+  formatPath,
+  listLeaves,
+  parseSelector,
+  resolveSelector,
+  select,
+  type FieldLeaf,
+  type PathMatch,
+  type PathSegment,
+} from './paths.js';
+export { jsonType, maskString, maskValue } from './mask.js';
+export {
+  DEFAULT_LIMITS,
+  FORBIDDEN_INPUT_KEYS,
+  InputError,
+  jsonDataset,
+  parseJson,
+  toJsonValue,
+  type InputLimits,
+  type JsonDatasetOptions,
+} from './input-json.js';
+export {
+  csvDataset,
+  parseCsvRows,
+  type CsvOptions,
+  type CsvRow,
+  type TextSource,
+} from './input-csv.js';
+export { formatReport, type FormatReportOptions } from './format-report.js';

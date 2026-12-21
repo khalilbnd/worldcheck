@@ -19,7 +19,8 @@
     "format:check": "prettier --check .",
     "check": "pnpm format:check && turbo run lint typecheck test:coverage build",
     "changeset": "changeset",
-    "version-packages": "changeset version && pnpm -r run sync-version"
+    "version-packages": "changeset version && pnpm -r run sync-version",
+    "gate:alpha": "node scripts/alpha-smoke.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^3.2.0",

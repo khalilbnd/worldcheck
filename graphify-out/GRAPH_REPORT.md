@@ -1,23 +1,28 @@
 # Graph Report - worldcheck  (2026-12-21)
 
 ## Corpus Check
-- 55 files · ~21,729 words
+- 94 files · ~47,337 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 6 file(s) not represented in the graph (top: (none) 6)
+- Unclassified: 7 file(s) not represented in the graph (top: (none) 6, .csv 1)
 
 ## Summary
-- 476 nodes · 866 edges · 21 communities (18 shown, 3 thin omitted)
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 27 edges (avg confidence: 0.86)
+- 797 nodes · 1724 edges · 49 communities (43 shown, 6 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 76 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
+## Graph Freshness
+- Built from commit: `ec73cefb`
+- Run `git rev-parse HEAD` and compare to check if the graph is stale.
+- Run `graphify update .` after code changes (no API cost).
+
 ## Community Hubs (Navigation)
-- engine.ts
-- index.ts
+- types.ts
+- validate.ts
 - schemas.test.ts
 - core/package.json
 - Evaluator behavior
 - package.json
-- RuleRegistry
+- registry.ts
 - ci.yml
 - compilerOptions
 - WorldCheckError
@@ -27,68 +32,94 @@
 - config.json
 - tsconfig.src.json
 - tsconfig.json
-- RuleExecutionContext
+- checks.ts
 - Security policy
 - .prettierrc.json
 - .changeset/README.md
 - pnpm-workspace.yaml
+- core/src/index.ts
+- quality/package.json
+- .evaluateRule
+- engine.ts
+- Parser
+- alpha-smoke.mjs
+- RuleRegistry
+- engine.test.ts
+- rules.test.ts
+- Data quality: input, declarative rules and the quality package
+- README.md
+- format-report.ts
+- gate.test.ts
+- EvaluationContext
+- adr/README.md
+- quality/tsconfig.src.json
+- ADR-005: Project name
+- quality/tsconfig.json
+- WorldCheck
+- ADR-002: Hybrid rule format
+- ADR-003: Local-first data handling, no telemetry
+- ADR-004: Apache License 2.0
+- ADR-006: JSON Schema validator without code generation
+- registry.test.ts
+- 0.1.0-alpha.0
+- 0.1.0-alpha.0
 
 ## God Nodes (most connected - your core abstractions)
-1. `RuleRegistry` - 27 edges
-2. `Engine` - 20 edges
-3. `compilerOptions` - 19 edges
-4. `WorldCheckError` - 18 edges
-5. `validateRule()` - 17 edges
-6. `Rule` - 14 edges
-7. `validateContext()` - 14 edges
-8. `scripts` - 12 edges
-9. `vitest` - 11 edges
-10. `Evaluator behavior` - 10 edges
+1. `RuleRegistry` - 35 edges
+2. `Engine` - 31 edges
+3. `WorldCheckError` - 27 edges
+4. `qualityRules()` - 25 edges
+5. `Parser` - 22 edges
+6. `compilerOptions` - 19 edges
+7. `JsonValue` - 18 edges
+8. `validateRule()` - 17 edges
+9. `canonicalJson()` - 15 edges
+10. `InputError` - 15 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Determinism` --references--> `clock()`  [INFERRED]
-  docs/architecture/evaluator.md → packages/core/test/helpers.ts
-- `Decision` --references--> `check()`  [INFERRED]
-  docs/adr/002-rule-format.md → packages/core/scripts/phase1-gate.mjs
 - `Determinism` --references--> `canonicalJson()`  [INFERRED]
   docs/architecture/evaluator.md → packages/core/src/canonical-json.ts
-- `topologicalOrder()` --indirect_call--> `compareStrings()`  [INFERRED]
-  packages/core/src/engine.ts → packages/core/src/report.ts
-- `run()` --calls--> `canonicalJson()`  [EXTRACTED]
-  packages/core/test/determinism.property.test.ts → packages/core/src/canonical-json.ts
+- `Reading data` --references--> `Dataset`  [INFERRED]
+  docs/guide/data-quality.md → packages/core/src/types.ts
+- `check()` --indirect_call--> `clock()`  [INFERRED]
+  packages/core/test/checks.test.ts → packages/core/test/helpers.ts
+- `buildRules()` --calls--> `codeRule()`  [EXTRACTED]
+  packages/core/test/determinism.property.test.ts → packages/core/test/helpers.ts
+- `run()` --indirect_call--> `clock()`  [INFERRED]
+  packages/core/test/determinism.property.test.ts → packages/core/test/helpers.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (21 total, 3 thin omitted)
+## Communities (49 total, 6 thin omitted)
 
-### Community 0 - "engine.ts"
-Cohesion: 0.05
-Nodes (53): copyReferences(), deepFreeze(), DEFAULT_MESSAGES, EngineOptions, EvaluateOptions, isRecord(), normalizeEvidence(), OUTCOMES (+45 more)
-
-### Community 1 - "index.ts"
+### Community 0 - "types.ts"
 Cohesion: 0.10
-Nodes (38): Determinism, canonicalJson(), serialize(), FACT_KEY_PATTERN, FORBIDDEN_SEGMENTS, isPlainObject(), listFactKeys(), lookupFact() (+30 more)
+Nodes (22): DISCLAIMER, REVIEW_REASONS, STATUS_EXPLANATIONS, summarize(), Applicability, ContextSummary, DatasetSource, EngineInfo (+14 more)
+
+### Community 1 - "validate.ts"
+Cohesion: 0.14
+Nodes (24): ContextValidationError, RuleValidationError, ValidationIssue, compareIdentifiers(), compareSemver(), isSemver(), parse(), ParsedSemver (+16 more)
 
 ### Community 2 - "schemas.test.ts"
-Cohesion: 0.06
-Nodes (28): check, outDir, root, SCHEMA_TYPES, file, pkg, source, RuleValidationError (+20 more)
+Cohesion: 0.11
+Nodes (11): file, pkg, source, sources, srcDir, ajv, root, validateContextSchema (+3 more)
 
 ### Community 3 - "core/package.json"
-Cohesion: 0.05
-Nodes (41): description, devDependencies, ajv@^8.20.0, fast-check@^5.0.1, ts-json-schema-generator@^3.0.0, tsdown@^0.23.11, @types/node@^24.19.5, typescript@~6.0.3 (+33 more)
+Cohesion: 0.06
+Nodes (42): description, devDependencies, ajv@^8.20.0, fast-check@^5.0.1, ts-json-schema-generator@^3.0.0, tsdown@^0.23.11, @types/node@^24.19.5, typescript@~6.0.3 (+34 more)
 
 ### Community 4 - "Evaluator behavior"
-Cohesion: 0.05
-Nodes (34): ADR-001: Node.js LTS first, with a portable core, Consequences, Context, Decision, ADR-003: Local-first data handling, no telemetry, Consequences, Context, Decision (+26 more)
+Cohesion: 0.20
+Nodes (10): Dependencies, Determinism, Evaluator behavior, Execution controls, Inputs, Order of checks for each rule, Outcomes, Overall status (+2 more)
 
 ### Community 5 - "package.json"
 Cohesion: 0.06
-Nodes (38): noDynamicCode, description, devDependencies, @changesets/cli@^3.2.0, eslint@^10.17.0, @eslint/js@^10.0.1, prettier@^3.10.3, turbo@^2.11.17 (+30 more)
+Nodes (39): noDynamicCode, description, devDependencies, @changesets/cli@^3.2.0, eslint@^10.17.0, @eslint/js@^10.0.1, prettier@^3.10.3, turbo@^2.11.17 (+31 more)
 
-### Community 6 - "RuleRegistry"
-Cohesion: 0.12
-Nodes (20): evaluate(), createEngine(), Engine, VersionPinError, ApplicabilityResult, assessApplicability(), RuleRegistry, RuleSelector (+12 more)
+### Community 6 - "registry.ts"
+Cohesion: 0.26
+Nodes (7): ApplicabilityResult, assessApplicability(), RuleSelector, IsoDate, Rule, RuleId, SemVer
 
 ### Community 7 - "ci.yml"
 Cohesion: 0.07
@@ -99,8 +130,8 @@ Cohesion: 0.10
 Nodes (19): compilerOptions, declaration, exactOptionalPropertyTypes, forceConsistentCasingInFileNames, isolatedModules, lib, module, moduleResolution (+11 more)
 
 ### Community 9 - "WorldCheckError"
-Cohesion: 0.16
-Nodes (9): positiveInteger(), topologicalOrder(), ContextValidationError, DependencyCycleError, DuplicateRuleError, MissingFactError, RuleTimeoutError, ValidationIssue (+1 more)
+Cohesion: 0.19
+Nodes (9): deepFreeze(), positiveInteger(), sortEvidence(), topologicalOrder(), VersionPinError, WorldCheckError, compareStrings(), sortFindings() (+1 more)
 
 ### Community 10 - "tasks"
 Cohesion: 0.12
@@ -111,8 +142,8 @@ Cohesion: 0.15
 Nodes (12): 1. Correction, 2. Warning, 3. Temporary Ban, 4. Permanent Ban, Attribution, Contributor Covenant Code of Conduct, Enforcement, Enforcement Guidelines (+4 more)
 
 ### Community 12 - "phase1-gate.mjs"
-Cohesion: 0.17
-Nodes (9): ADR-002: Hybrid rule format, Consequences, Context, Decision, check(), context, input, retention (+1 more)
+Cohesion: 0.29
+Nodes (4): context, input, retention, rules
 
 ### Community 13 - "config.json"
 Cohesion: 0.20
@@ -126,6 +157,10 @@ Nodes (6): compilerOptions, rootDir, types, extends, include, ../../tsconfig.bas
 Cohesion: 0.33
 Nodes (5): compilerOptions, types, extends, include, ../../tsconfig.base.json
 
+### Community 16 - "checks.ts"
+Cohesion: 0.05
+Nodes (71): canonicalJson(), serialize(), Bound, CheckDefinition, defineCheck(), enumCheck, expressionCheck, forEachValue() (+63 more)
+
 ### Community 17 - "Security policy"
 Cohesion: 0.40
 Nodes (4): Reporting a vulnerability, Security model (summary), Security policy, Supported versions
@@ -134,25 +169,121 @@ Nodes (4): Reporting a vulnerability, Security model (summary), Security policy,
 Cohesion: 0.50
 Nodes (3): printWidth, singleQuote, trailingComma
 
+### Community 21 - "core/src/index.ts"
+Cohesion: 0.06
+Nodes (63): RFC-4180, engine, rules, COUNTRY_CODES, CURRENCY_CODES, BinaryOp, compare(), compileExpression() (+55 more)
+
+### Community 22 - "quality/package.json"
+Cohesion: 0.06
+Nodes (37): dependencies, @cfworker/json-schema@^4.1.9, @worldcheck/core@workspace:^, description, devDependencies, tsdown@^0.23.11, @types/node@^24.19.5, typescript@~6.0.3 (+29 more)
+
+### Community 23 - ".evaluateRule"
+Cohesion: 0.09
+Nodes (12): copyReferences(), Semaphore, MissingFactError, RuleTimeoutError, clearHostTimeout(), createAbortController(), host, HostAbortController (+4 more)
+
+### Community 24 - "engine.ts"
+Cohesion: 0.15
+Nodes (18): DEFAULT_MESSAGES, EngineOptions, EvaluateOptions, OUTCOMES, RunSettings, summarizeContext(), FACT_KEY_PATTERN, FORBIDDEN_SEGMENTS (+10 more)
+
+### Community 26 - "alpha-smoke.mjs"
+Cohesion: 0.11
+Nodes (8): check, outDir, root, SCHEMA_TYPES, app, packs, root, work
+
+### Community 27 - "RuleRegistry"
+Cohesion: 0.24
+Nodes (13): evaluate(), Engine, RuleRegistry, check(), run(), setup(), engine(), screenSchema() (+5 more)
+
+### Community 28 - "engine.test.ts"
+Cohesion: 0.21
+Nodes (10): BUILTIN_CHECKS, createEngine(), MAX_RULE_TIMEOUT_MS, customers, orders, sampleReport(), clock(), codeRule() (+2 more)
+
+### Community 29 - "rules.test.ts"
+Cohesion: 0.21
+Nodes (10): Outcome, buildRules(), outcomes, RuleSpec, specArb, registerQuality(), Case, cases (+2 more)
+
+### Community 30 - "Data quality: input, declarative rules and the quality package"
+Cohesion: 0.18
+Nodes (11): CSV (streaming), Data quality: input, declarative rules and the quality package, Declarative rules, Expressions, Field paths, JSON, JSON Schema, Reading data (+3 more)
+
+### Community 31 - "README.md"
+Cohesion: 0.24
+Nodes (4): Example: validate a customer CSV file, @worldcheck/core, License, @worldcheck/quality
+
+### Community 32 - "format-report.ts"
+Cohesion: 0.31
+Nodes (9): detail(), evidenceLine(), formatReport(), FormatReportOptions, location(), SECTIONS, wrap(), EvaluationReport (+1 more)
+
+### Community 33 - "gate.test.ts"
+Cohesion: 0.33
+Nodes (7): CodeRule, DeclarativeRule, RuleMetadata, customers, fixedClock(), recordsPresent, retentionDefined
+
+### Community 34 - "EvaluationContext"
+Cohesion: 0.39
+Nodes (5): isRecord(), normalizeEvidence(), Run, truncate(), EvaluationContext
+
+### Community 35 - "adr/README.md"
+Cohesion: 0.29
+Nodes (5): ADR-001: Node.js LTS first, with a portable core, Consequences, Context, Decision, Architecture decision records
+
+### Community 36 - "quality/tsconfig.src.json"
+Cohesion: 0.29
+Nodes (6): compilerOptions, rootDir, types, extends, include, ../../tsconfig.base.json
+
+### Community 37 - "ADR-005: Project name"
+Cohesion: 0.33
+Nodes (5): ADR-005: Project name, Consequences, Context, Decision, Findings (2026-12-21)
+
+### Community 38 - "quality/tsconfig.json"
+Cohesion: 0.33
+Nodes (5): compilerOptions, types, extends, include, ../../tsconfig.base.json
+
+### Community 39 - "WorldCheck"
+Cohesion: 0.33
+Nodes (6): Development, License, Principles, Quick look, Status, WorldCheck
+
+### Community 40 - "ADR-002: Hybrid rule format"
+Cohesion: 0.40
+Nodes (4): ADR-002: Hybrid rule format, Consequences, Context, Decision
+
+### Community 41 - "ADR-003: Local-first data handling, no telemetry"
+Cohesion: 0.40
+Nodes (4): ADR-003: Local-first data handling, no telemetry, Consequences, Context, Decision
+
+### Community 42 - "ADR-004: Apache License 2.0"
+Cohesion: 0.40
+Nodes (4): ADR-004: Apache License 2.0, Consequences, Context, Decision
+
+### Community 43 - "ADR-006: JSON Schema validator without code generation"
+Cohesion: 0.40
+Nodes (4): ADR-006: JSON Schema validator without code generation, Consequences, Context, Decision
+
+### Community 45 - "0.1.0-alpha.0"
+Cohesion: 0.40
+Nodes (4): 0.1.0-alpha.0, Minor Changes, Patch Changes, @worldcheck/quality
+
+### Community 46 - "0.1.0-alpha.0"
+Cohesion: 0.50
+Nodes (3): 0.1.0-alpha.0, Minor Changes, @worldcheck/core
+
 ## Knowledge Gaps
-- **2 isolated node(s):** `../../tsconfig.base.json`, `../../tsconfig.base.json`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 219 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **3 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **5 isolated node(s):** `RFC-4180`, `../../tsconfig.base.json`, `../../tsconfig.base.json`, `../../tsconfig.base.json`, `../../tsconfig.base.json`
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 312 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **6 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Evaluator behavior` connect `Evaluator behavior` to `index.ts`?**
-  _High betweenness centrality (0.087) - this node is a cross-community bridge._
-- **What connects `../../tsconfig.base.json`, `../../tsconfig.base.json` to the rest of the system?**
-  _2 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `engine.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.054773082942097026 - nodes in this community are weakly interconnected._
-- **Why does `Determinism` connect `index.ts` to `Evaluator behavior`, `RuleRegistry`?**
-  _High betweenness centrality (0.086) - this node is a cross-community bridge._
-- **Should `index.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.09528214616096208 - nodes in this community are weakly interconnected._
-- **Why does `vitest` connect `schemas.test.ts` to `index.ts`, `core/package.json`, `RuleRegistry`?**
-  _High betweenness centrality (0.083) - this node is a cross-community bridge._
-- **Should `schemas.test.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.06448202959830866 - nodes in this community are weakly interconnected._
+- **Why does `Dataset` connect `checks.ts` to `types.ts`, `gate.test.ts`, `EvaluationContext`, `WorldCheckError`, `core/src/index.ts`, `engine.ts`, `engine.test.ts`, `rules.test.ts`, `Data quality: input, declarative rules and the quality package`?**
+  _High betweenness centrality (0.070) - this node is a cross-community bridge._
+- **Are the 3 inferred relationships involving `qualityRules()` (e.g. with `.fail()` and `.pass()`) actually correct?**
+  _`qualityRules()` has 3 INFERRED edges - model-reasoned connections that need verification._
+- **What connects `RFC-4180`, `../../tsconfig.base.json`, `../../tsconfig.base.json` to the rest of the system?**
+  _5 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `types.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.10144927536231885 - nodes in this community are weakly interconnected._
+- **Why does `@cfworker/json-schema` connect `quality/package.json` to `checks.ts`?**
+  _High betweenness centrality (0.068) - this node is a cross-community bridge._
+- **Should `validate.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.14408602150537633 - nodes in this community are weakly interconnected._
+- **Why does `canonicalJson()` connect `checks.ts` to `gate.test.ts`, `Evaluator behavior`, `phase1-gate.mjs`, `core/src/index.ts`, `engine.ts`, `RuleRegistry`, `rules.test.ts`?**
+  _High betweenness centrality (0.066) - this node is a cross-community bridge._

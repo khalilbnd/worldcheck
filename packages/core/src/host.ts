@@ -10,10 +10,18 @@ interface HostAbortController {
   abort(reason?: unknown): void;
 }
 
+interface HostTextDecoder {
+  decode(input?: Uint8Array, options?: { stream?: boolean }): string;
+}
+
 interface HostGlobals {
   setTimeout(handler: () => void, timeoutMs: number): unknown;
   clearTimeout(handle: unknown): void;
   AbortController: new () => HostAbortController;
+  TextDecoder: new (
+    label?: string,
+    options?: { fatal?: boolean; ignoreBOM?: boolean },
+  ) => HostTextDecoder;
 }
 
 const host = globalThis as unknown as HostGlobals;
@@ -28,4 +36,9 @@ export function clearHostTimeout(handle: unknown): void {
 
 export function createAbortController(): HostAbortController {
   return new host.AbortController();
+}
+
+/** A streaming UTF-8 decoder that throws on invalid bytes. */
+export function createUtf8Decoder(): HostTextDecoder {
+  return new host.TextDecoder('utf-8', { fatal: true, ignoreBOM: false });
 }

@@ -19,6 +19,7 @@ const REVIEW_REASONS: ReadonlySet<ReasonCode> = new Set<ReasonCode>([
   'timeout',
   'invalid_result',
   'unsupported_check',
+  'invalid_check',
   'dependency_missing',
   'dependency_not_passed',
 ]);

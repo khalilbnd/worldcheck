@@ -1,4 +1,11 @@
-import { MissingFactError, RuleTimeoutError, VersionPinError, WorldCheckError } from './errors.js';
+import { BUILTIN_CHECKS } from './checks.js';
+import {
+  InvalidCheckError,
+  MissingFactError,
+  RuleTimeoutError,
+  VersionPinError,
+  WorldCheckError,
+} from './errors.js';
 import { listFactKeys, lookupFact } from './facts.js';
 import { clearHostTimeout, createAbortController, setHostTimeout } from './host.js';
 import { RuleRegistry, assessApplicability, type RuleSelector } from './registry.js';
@@ -50,6 +57,8 @@ export interface EngineOptions {
   exposeErrorMessages?: boolean;
   /** Handlers for declarative check types, by type name. */
   checkHandlers?: Readonly<Record<string, CheckHandler>>;
+  /** Register the built-in check types (`required`, `type`, `format`, …). Default true. */
+  builtinChecks?: boolean;
 }
 
 /** Options for one run. */
@@ -150,6 +159,11 @@ export class Engine {
       'maxEvidencePerFinding',
     );
     this.#exposeErrors = options.exposeErrorMessages ?? false;
+    if (options.builtinChecks !== false) {
+      for (const [type, handler] of Object.entries(BUILTIN_CHECKS)) {
+        this.registerCheckType(type, handler);
+      }
+    }
     for (const [type, handler] of Object.entries(options.checkHandlers ?? {})) {
       this.registerCheckType(type, handler);
     }
@@ -529,6 +543,9 @@ class Run {
         );
         f.missingFacts = [error.fact];
         return f;
+      }
+      if (error instanceof InvalidCheckError) {
+        return decided('not_assessed', 'invalid_check', error.message);
       }
       if (error instanceof RuleTimeoutError) {
         return decided(

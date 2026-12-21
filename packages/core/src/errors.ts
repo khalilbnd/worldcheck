@@ -94,3 +94,19 @@ export class RuleTimeoutError extends WorldCheckError {
     this.name = 'RuleTimeoutError';
   }
 }
+
+/**
+ * A declarative check has invalid parameters. The engine reports it as
+ * `not_assessed` with reason `invalid_check`. Its message never contains data.
+ */
+export class InvalidCheckError extends WorldCheckError {
+  readonly checkType: string;
+  readonly problems: readonly string[];
+
+  constructor(checkType: string, problems: readonly string[]) {
+    super('invalid_check', `Invalid "${checkType}" check: ${problems.join('; ')}`);
+    this.name = 'InvalidCheckError';
+    this.checkType = checkType;
+    this.problems = problems;
+  }
+}

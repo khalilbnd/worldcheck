@@ -1,0 +1,434 @@
+[
+  {
+    "rule": "quality.dataset.not-empty",
+    "case": "records present",
+    "datasets": [{ "name": "d", "records": [{ "a": 1 }] }],
+    "outcome": "pass"
+  },
+  {
+    "rule": "quality.dataset.not-empty",
+    "case": "empty dataset",
+    "datasets": [{ "name": "d", "records": [] }],
+    "outcome": "fail",
+    "evidence": 1
+  },
+  {
+    "rule": "quality.dataset.not-empty",
+    "case": "no data at all",
+    "datasets": [],
+    "outcome": "unknown"
+  },
+
+  {
+    "rule": "quality.fields.missing-values",
+    "case": "mostly filled",
+    "datasets": [
+      { "name": "d", "records": [{ "a": 1 }, { "a": 2 }, { "a": 3 }, { "a": 4 }, { "a": null }] }
+    ],
+    "outcome": "pass"
+  },
+  {
+    "rule": "quality.fields.missing-values",
+    "case": "too many blanks",
+    "datasets": [
+      { "name": "d", "records": [{ "a": 1, "b": "x" }, { "a": "" }, { "a": " ", "b": "y" }] }
+    ],
+    "outcome": "fail",
+    "evidence": 2,
+    "notes": ["66.7% of records have no value (2 of 3)", "33.3% of records have no value (1 of 3)"]
+  },
+  {
+    "rule": "quality.fields.missing-values",
+    "case": "no records",
+    "datasets": [{ "name": "d", "records": [] }],
+    "outcome": "not_applicable"
+  },
+
+  {
+    "rule": "quality.fields.empty",
+    "case": "every field used",
+    "datasets": [{ "name": "d", "records": [{ "a": 1, "b": null }, { "b": 2 }] }],
+    "outcome": "pass"
+  },
+  {
+    "rule": "quality.fields.empty",
+    "case": "unused column",
+    "datasets": [
+      {
+        "name": "d",
+        "records": [
+          { "a": 1, "b": "" },
+          { "a": 2, "b": null }
+        ]
+      }
+    ],
+    "outcome": "fail",
+    "evidence": 1,
+    "notes": ["no value in any record"]
+  },
+
+  {
+    "rule": "quality.records.duplicates",
+    "case": "distinct",
+    "datasets": [{ "name": "d", "records": [{ "a": 1 }, { "a": 2 }] }],
+    "outcome": "pass"
+  },
+  {
+    "rule": "quality.records.duplicates",
+    "case": "same content, different key order",
+    "datasets": [
+      {
+        "name": "d",
+        "records": [
+          { "a": 1, "b": 2 },
+          { "b": 2, "a": 1 },
+          { "a": 1, "b": 2 }
+        ]
+      }
+    ],
+    "outcome": "fail",
+    "evidence": 2,
+    "notes": ["identical to record 0", "identical to record 0"]
+  },
+
+  {
+    "rule": "quality.records.blank",
+    "case": "values present",
+    "datasets": [{ "name": "d", "records": [{ "a": "", "b": 1 }] }],
+    "outcome": "pass"
+  },
+  {
+    "rule": "quality.records.blank",
+    "case": "blank row",
+    "datasets": [{ "name": "d", "records": [{ "a": 1 }, { "a": "", "b": null }, {}] }],
+    "outcome": "fail",
+    "evidence": 2
+  },
+
+  {
+    "rule": "quality.fields.mixed-types",
+    "case": "consistent",
+    "datasets": [
+      {
+        "name": "d",
+        "records": [
+          { "a": 1, "b": "x" },
+          { "a": 2, "b": null }
+        ]
+      }
+    ],
+    "outcome": "pass"
+  },
+  {
+    "rule": "quality.fields.mixed-types",
+    "case": "numbers and text",
+    "datasets": [
+      {
+        "name": "d",
+        "records": [{ "a": 1 }, { "a": 2 }, { "a": "3" }, { "items": [{ "p": 1 }, { "p": "x" }] }]
+      }
+    ],
+    "outcome": "fail",
+    "evidence": 2,
+    "notes": ["mixed types: number in 2, string in 1", "mixed types: number in 1, string in 1"]
+  },
+
+  {
+    "rule": "quality.values.surrounding-whitespace",
+    "case": "trimmed",
+    "datasets": [{ "name": "d", "records": [{ "a": "x y" }] }],
+    "outcome": "pass"
+  },
+  {
+    "rule": "quality.values.surrounding-whitespace",
+    "case": "padded",
+    "datasets": [{ "name": "d", "records": [{ "a": " x" }, { "a": "y\t" }, { "a": 3 }] }],
+    "outcome": "fail",
+    "evidence": 2
+  },
+  {
+    "rule": "quality.values.surrounding-whitespace",
+    "case": "no text",
+    "datasets": [{ "name": "d", "records": [{ "a": 3 }] }],
+    "outcome": "not_applicable"
+  },
+
+  {
+    "rule": "quality.values.control-characters",
+    "case": "clean",
+    "datasets": [{ "name": "d", "records": [{ "a": "line\nbreak\tok" }] }],
+    "outcome": "pass"
+  },
+  {
+    "rule": "quality.values.control-characters",
+    "case": "hidden characters",
+    "datasets": [
+      {
+        "name": "d",
+        "records": [{ "a": "bell\u0007" }, { "a": "zero\u200bwidth" }, { "a": "rtl\u202eoverride" }]
+      }
+    ],
+    "outcome": "fail",
+    "evidence": 3
+  },
+
+  {
+    "rule": "quality.values.placeholders",
+    "case": "real values",
+    "datasets": [{ "name": "d", "records": [{ "a": "NA", "b": "unknown" }] }],
+    "outcome": "pass"
+  },
+  {
+    "rule": "quality.values.placeholders",
+    "case": "placeholders",
+    "datasets": [{ "name": "d", "records": [{ "a": "N/A", "b": " TBD ", "c": "-" }] }],
+    "outcome": "fail",
+    "evidence": 3,
+    "masked": ["n/a", "tbd", "-"]
+  },
+
+  {
+    "rule": "quality.ids.unique",
+    "case": "unique ids",
+    "datasets": [
+      { "name": "d", "records": [{ "id": 1 }, { "id": 2 }, { "id": null }, { "id": "" }] }
+    ],
+    "outcome": "pass"
+  },
+  {
+    "rule": "quality.ids.unique",
+    "case": "repeated id",
+    "datasets": [{ "name": "d", "records": [{ "ID": "a" }, { "ID": "b" }, { "ID": "a" }] }],
+    "outcome": "fail",
+    "evidence": 1,
+    "notes": ["same value as record 0"]
+  },
+  {
+    "rule": "quality.ids.unique",
+    "case": "no id field",
+    "datasets": [{ "name": "d", "records": [{ "customer_id": 1 }, { "customer_id": 1 }] }],
+    "outcome": "not_applicable"
+  },
+  {
+    "rule": "quality.ids.unique",
+    "case": "id field without values",
+    "datasets": [{ "name": "d", "records": [{ "id": null }] }],
+    "outcome": "not_applicable"
+  },
+
+  {
+    "rule": "quality.email.format",
+    "case": "valid",
+    "datasets": [
+      {
+        "name": "d",
+        "records": [{ "email": "a@b.co" }, { "contactEmail": " x.y@z.org " }, { "email": "" }]
+      }
+    ],
+    "outcome": "pass"
+  },
+  {
+    "rule": "quality.email.format",
+    "case": "invalid",
+    "datasets": [
+      {
+        "name": "d",
+        "records": [{ "e_mail": "a(at)b.co" }, { "email": 5 }, { "work": { "email": "no-at" } }]
+      }
+    ],
+    "outcome": "fail",
+    "evidence": 3,
+    "notes": ["not a valid email address", "expected text", "not a valid email address"]
+  },
+  {
+    "rule": "quality.email.format",
+    "case": "no email fields",
+    "datasets": [{ "name": "d", "records": [{ "name": "x" }] }],
+    "outcome": "not_applicable"
+  },
+  {
+    "rule": "quality.email.format",
+    "case": "email field always blank",
+    "datasets": [{ "name": "d", "records": [{ "email": "" }] }],
+    "outcome": "not_applicable"
+  },
+
+  {
+    "rule": "quality.dates.format",
+    "case": "ISO dates",
+    "datasets": [
+      {
+        "name": "d",
+        "records": [
+          {
+            "date": "2024-02-29",
+            "created_at": "2024-01-01T10:00:00Z",
+            "updatedOn": "2024-01-01 10:00:00",
+            "birthdate": "2024-01-01T10:00+0100"
+          }
+        ]
+      }
+    ],
+    "outcome": "pass"
+  },
+  {
+    "rule": "quality.dates.format",
+    "case": "ambiguous and invalid",
+    "datasets": [
+      {
+        "name": "d",
+        "records": [
+          { "date": "03/05/2024" },
+          { "date": "2023-02-29" },
+          { "created_at": 1700000000 },
+          { "timestamp": "2024-01-01T25:00" },
+          { "dob": true }
+        ]
+      }
+    ],
+    "outcome": "fail",
+    "evidence": 5
+  },
+
+  {
+    "rule": "quality.dates.plausible-birth-dates",
+    "case": "plausible",
+    "datasets": [
+      { "name": "d", "records": [{ "birth_date": "1990-05-01" }, { "dob": "not a date" }] }
+    ],
+    "outcome": "pass"
+  },
+  {
+    "rule": "quality.dates.plausible-birth-dates",
+    "case": "future and ancient",
+    "datasets": [
+      { "name": "d", "records": [{ "birth_date": "2030-01-01" }, { "dateOfBirth": "1850-01-01" }] }
+    ],
+    "outcome": "fail",
+    "evidence": 2,
+    "notes": ["in the future", "more than 130 years ago"]
+  },
+  {
+    "rule": "quality.dates.plausible-birth-dates",
+    "case": "only unreadable dates",
+    "datasets": [{ "name": "d", "records": [{ "dob": "01/02/1990" }] }],
+    "outcome": "not_applicable"
+  },
+
+  {
+    "rule": "quality.phone.format",
+    "case": "plausible",
+    "datasets": [
+      {
+        "name": "d",
+        "records": [{ "phone": "+213 (555) 12-34.56" }, { "mobile_number": "0555123456" }]
+      }
+    ],
+    "outcome": "pass"
+  },
+  {
+    "rule": "quality.phone.format",
+    "case": "implausible",
+    "datasets": [
+      {
+        "name": "d",
+        "records": [
+          { "phone": "12" },
+          { "tel": 555123456 },
+          { "fax": "call me" },
+          { "cell": false }
+        ]
+      }
+    ],
+    "outcome": "fail",
+    "evidence": 4
+  },
+
+  {
+    "rule": "quality.country.codes",
+    "case": "ISO codes",
+    "datasets": [{ "name": "d", "records": [{ "country": "DZ", "country_name": "Algeria" }] }],
+    "outcome": "pass"
+  },
+  {
+    "rule": "quality.country.codes",
+    "case": "names and lower case",
+    "datasets": [
+      {
+        "name": "d",
+        "records": [{ "country": "dz" }, { "billingCountry": "Algeria" }, { "country": 12 }]
+      }
+    ],
+    "outcome": "fail",
+    "evidence": 3,
+    "notes": ["lower-case country code", "not an ISO 3166-1 alpha-2 code", "expected text"]
+  },
+
+  {
+    "rule": "quality.currency.codes",
+    "case": "ISO codes",
+    "datasets": [{ "name": "d", "records": [{ "currency": "DZD", "currency_symbol": "DA" }] }],
+    "outcome": "pass"
+  },
+  {
+    "rule": "quality.currency.codes",
+    "case": "invalid",
+    "datasets": [
+      { "name": "d", "records": [{ "currency": "eur" }, { "ccy": "EURO" }, { "currency": 1 }] }
+    ],
+    "outcome": "fail",
+    "evidence": 3
+  },
+
+  {
+    "rule": "quality.url.format",
+    "case": "valid",
+    "datasets": [{ "name": "d", "records": [{ "website": "https://example.com/a?b=1" }] }],
+    "outcome": "pass"
+  },
+  {
+    "rule": "quality.url.format",
+    "case": "invalid",
+    "datasets": [{ "name": "d", "records": [{ "website": "www.example.com" }, { "url": 3 }] }],
+    "outcome": "fail",
+    "evidence": 2
+  },
+
+  {
+    "rule": "quality.amounts.numeric",
+    "case": "numbers",
+    "datasets": [
+      {
+        "name": "d",
+        "records": [
+          {
+            "price": 10.5,
+            "total": "-3.25",
+            "age": "41",
+            "price_currency": "EUR",
+            "lifetime_value": 12,
+            "value": "high"
+          }
+        ]
+      }
+    ],
+    "outcome": "pass"
+  },
+  {
+    "rule": "quality.amounts.numeric",
+    "case": "formatted amounts",
+    "datasets": [
+      { "name": "d", "records": [{ "price": "1,200.00" }, { "total": "12,50 €" }, { "qty": true }] }
+    ],
+    "outcome": "fail",
+    "evidence": 3,
+    "notes": ["not a plain number", "not a plain number", "not a number"]
+  },
+
+  {
+    "rule": "quality.input.parse-issues",
+    "case": "data without an input adapter",
+    "datasets": [{ "name": "d", "records": [{ "a": 1 }] }],
+    "outcome": "not_applicable"
+  }
+]

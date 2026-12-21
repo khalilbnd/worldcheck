@@ -75,6 +75,7 @@ export type LifecycleStatus = 'draft' | 'reviewed' | 'approved' | 'deprecated';
  * - `timeout`: the rule exceeded its time limit.
  * - `invalid_result`: the rule returned something that is not a valid result.
  * - `unsupported_check`: no handler is registered for a declarative check type.
+ * - `invalid_check`: the declarative check's parameters are invalid.
  */
 export type ReasonCode =
   | 'missing_context'
@@ -90,7 +91,8 @@ export type ReasonCode =
   | 'rule_error'
   | 'timeout'
   | 'invalid_result'
-  | 'unsupported_check';
+  | 'unsupported_check'
+  | 'invalid_check';
 
 /* ------------------------------------------------------------------ */
 /* Rules                                                               */
@@ -239,6 +241,29 @@ export interface Dataset {
   /** Name used to refer to the dataset in rules and findings. */
   name: string;
   records: readonly DataRecord[];
+  /** Where the records came from and what the input layer noticed while reading them. */
+  source?: DatasetSource;
+}
+
+/** Origin of a dataset, as recorded by an input adapter. */
+export interface DatasetSource {
+  /** Input format, for example `json` or `csv`. */
+  format: string;
+  /** Field names in source order, when the format has a header (CSV). */
+  fields?: readonly string[];
+  /** Problems found while reading that did not stop the read. */
+  issues?: readonly InputIssue[];
+}
+
+/** A problem the input layer found while reading data. */
+export interface InputIssue {
+  /** Machine-readable code, for example `ragged_row`. */
+  code: string;
+  message: string;
+  /** 1-based line in the source text, when known. */
+  line?: number;
+  /** 0-based record index, when the issue belongs to a record. */
+  record?: number;
 }
 
 /** The data a run evaluates. */

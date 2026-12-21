@@ -32,6 +32,8 @@ jobs:
       - run: pnpm turbo run lint typecheck test:coverage build
       - name: Phase 1 gate (built package)
         run: pnpm --filter @worldcheck/core gate
+      - name: Phase 2 gate (packed alpha in a clean project)
+        run: pnpm gate:alpha
 
   audit:
     name: Dependency audit

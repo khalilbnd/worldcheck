@@ -1,0 +1,111 @@
+{
+  "$id": "urn:worldcheck:schema:evaluation-context:1.0",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/EvaluationContext",
+  "definitions": {
+    "EvaluationContext": {
+      "type": "object",
+      "properties": {
+        "jurisdictions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Jurisdiction codes in scope, for example `[\"EU\"]` or `[\"DZ\"]`."
+        },
+        "industry": {
+          "type": "string"
+        },
+        "purpose": {
+          "type": "string"
+        },
+        "facts": {
+          "$ref": "#/definitions/JsonObject",
+          "description": "Facts supplied about the organization, addressed by `FactKey`."
+        },
+        "asOf": {
+          "$ref": "#/definitions/IsoDate",
+          "description": "Reference date for effective-date checks. Defaults to the clock's date (UTC)."
+        },
+        "pins": {
+          "$ref": "#/definitions/VersionPins"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Who and what is being evaluated."
+    },
+    "JsonObject": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/definitions/JsonValue"
+      },
+      "description": "A JSON object."
+    },
+    "JsonValue": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/JsonPrimitive"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/JsonValue"
+          }
+        },
+        {
+          "$ref": "#/definitions/JsonObject"
+        }
+      ],
+      "description": "Any JSON value."
+    },
+    "JsonPrimitive": {
+      "type": [
+        "string",
+        "number",
+        "boolean",
+        "null"
+      ],
+      "description": "A JSON primitive."
+    },
+    "IsoDate": {
+      "type": "string",
+      "description": "Calendar date in ISO 8601 form, `YYYY-MM-DD`.",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "VersionPins": {
+      "type": "object",
+      "properties": {
+        "engine": {
+          "$ref": "#/definitions/SemVer",
+          "description": "Exact engine version required. The run is refused if it differs."
+        },
+        "rules": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/SemVer"
+          },
+          "propertyNames": {
+            "description": "Rule identifier: lowercase, dot-separated segments, for example `quality.required-field` or `gdpr.art30.records-of-processing`.",
+            "pattern": "^[a-z0-9]+(?:[-_][a-z0-9]+)*(?:\\.[a-z0-9]+(?:[-_][a-z0-9]+)*)*$",
+            "maxLength": 128
+          },
+          "description": "Exact rule versions to use, by rule id."
+        },
+        "rulesets": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/SemVer"
+          },
+          "description": "Rule pack versions in use, by pack id. Recorded in the report."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Pinned versions that make a run reproducible."
+    },
+    "SemVer": {
+      "type": "string",
+      "description": "Semantic version, for example `1.0.0` or `1.1.0-beta.1`.",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$"
+    }
+  }
+}

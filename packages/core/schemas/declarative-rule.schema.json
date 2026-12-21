@@ -1,0 +1,263 @@
+{
+  "$id": "urn:worldcheck:schema:declarative-rule:1.0",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/DeclarativeRule",
+  "definitions": {
+    "DeclarativeRule": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/RuleId"
+        },
+        "version": {
+          "$ref": "#/definitions/SemVer"
+        },
+        "domain": {
+          "type": "string",
+          "description": "Domain the rule belongs to, for example `quality`, `privacy` or `integrity`.",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "title": {
+          "type": "string",
+          "description": "One-line human-readable title."
+        },
+        "description": {
+          "type": "string",
+          "description": "Longer explanation of what the rule checks."
+        },
+        "severity": {
+          "$ref": "#/definitions/Severity"
+        },
+        "status": {
+          "$ref": "#/definitions/LifecycleStatus"
+        },
+        "applicability": {
+          "$ref": "#/definitions/Applicability"
+        },
+        "effectiveFrom": {
+          "$ref": "#/definitions/IsoDate",
+          "description": "First day the rule applies (inclusive)."
+        },
+        "effectiveUntil": {
+          "$ref": "#/definitions/IsoDate",
+          "description": "Last day the rule applies (inclusive)."
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Reference"
+          },
+          "description": "Sources the rule is based on. Required for regulatory rule packs."
+        },
+        "remediation": {
+          "type": "string",
+          "description": "How to fix a failure."
+        },
+        "requires": {
+          "$ref": "#/definitions/RuleRequirements"
+        },
+        "dependsOn": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RuleId"
+          },
+          "description": "Rules that must pass before this rule runs."
+        },
+        "timeoutMs": {
+          "type": "number",
+          "description": "Time limit for this rule in milliseconds.",
+          "minimum": 1,
+          "maximum": 600000
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "replacedBy": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RuleId"
+          },
+          "description": "For deprecated rules: the rules that replace this one."
+        },
+        "check": {
+          "$ref": "#/definitions/DeclarativeCheck"
+        }
+      },
+      "required": [
+        "check",
+        "domain",
+        "id",
+        "severity",
+        "status",
+        "title",
+        "version"
+      ],
+      "additionalProperties": false,
+      "description": "A rule expressed as data. Safe to load from untrusted sources."
+    },
+    "RuleId": {
+      "type": "string",
+      "description": "Rule identifier: lowercase, dot-separated segments, for example `quality.required-field` or `gdpr.art30.records-of-processing`.",
+      "pattern": "^[a-z0-9]+(?:[-_][a-z0-9]+)*(?:\\.[a-z0-9]+(?:[-_][a-z0-9]+)*)*$",
+      "maxLength": 128
+    },
+    "SemVer": {
+      "type": "string",
+      "description": "Semantic version, for example `1.0.0` or `1.1.0-beta.1`.",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$"
+    },
+    "Severity": {
+      "type": "string",
+      "enum": [
+        "info",
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ],
+      "description": "How serious a failure of the rule is."
+    },
+    "LifecycleStatus": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "reviewed",
+        "approved",
+        "deprecated"
+      ],
+      "description": "Review lifecycle of a rule. Draft rules are excluded unless opted in."
+    },
+    "Applicability": {
+      "type": "object",
+      "properties": {
+        "jurisdictions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Jurisdiction codes, for example `EU` or `DZ`."
+        },
+        "industries": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Industry codes."
+        },
+        "purposes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Processing purposes."
+        }
+      },
+      "additionalProperties": false,
+      "description": "When a rule applies. An absent list means \"applies regardless\". If a list is present and the context does not supply the matching field, the rule's outcome is `unknown`, never `pass`."
+    },
+    "IsoDate": {
+      "type": "string",
+      "description": "Calendar date in ISO 8601 form, `YYYY-MM-DD`.",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "Reference": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "description": "Short name of the source, for example `GDPR` or `Law 18-07`."
+        },
+        "citation": {
+          "type": "string",
+          "description": "Location inside the source, for example `Art. 5(1)(e)`."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the cited provision or document."
+        },
+        "url": {
+          "type": "string",
+          "description": "Link to the official text."
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "additionalProperties": false,
+      "description": "A citation to the source a rule is based on."
+    },
+    "RuleRequirements": {
+      "type": "object",
+      "properties": {
+        "facts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/FactKey"
+          },
+          "description": "Facts that must be present (not `null` or absent) in the context."
+        }
+      },
+      "additionalProperties": false,
+      "description": "What a rule needs from the evaluation context before it can run."
+    },
+    "FactKey": {
+      "type": "string",
+      "description": "Fact key: dot-separated path into `EvaluationContext.facts`, for example `organization.retention.periodDays`.",
+      "pattern": "^[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)*$",
+      "maxLength": 256
+    },
+    "DeclarativeCheck": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Check type, for example `required` or `json-schema`.",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": {
+        "$ref": "#/definitions/JsonValue"
+      },
+      "description": "A declarative check: a check type plus its parameters. Check types are implemented by check handlers registered with the engine."
+    },
+    "JsonValue": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/JsonPrimitive"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/JsonValue"
+          }
+        },
+        {
+          "$ref": "#/definitions/JsonObject"
+        }
+      ],
+      "description": "Any JSON value."
+    },
+    "JsonPrimitive": {
+      "type": [
+        "string",
+        "number",
+        "boolean",
+        "null"
+      ],
+      "description": "A JSON primitive."
+    },
+    "JsonObject": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/definitions/JsonValue"
+      },
+      "description": "A JSON object."
+    }
+  }
+}

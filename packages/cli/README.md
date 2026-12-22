@@ -106,7 +106,7 @@ With a config file, `worldcheck check` and `worldcheck evaluate` need no argumen
 
 ```
 WorldCheck report: FAIL
-Generated 2026-12-22T10:40:00.000Z · as of 2026-12-22 · @worldcheck/core 1.0.0-rc.1
+Generated 2026-12-22T10:40:00.000Z · as of 2026-12-22 · @worldcheck/core 1.0.0-rc.2
 Context: 0 facts provided
 Inputs: customers (csv, 3 records, sha256:e4ca0039c4a0…)
 

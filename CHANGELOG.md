@@ -2,9 +2,16 @@
 
 All notable changes to WorldCheck, across its packages. Each package also has its own `CHANGELOG.md`, written by [Changesets](https://github.com/changesets/changesets). Versions follow [semantic versioning](https://semver.org); see [API stability](docs/guide/api-stability.md) for what that covers.
 
-## 1.0.0-rc.1 (unreleased)
+## 1.0.0-rc.2
 
-First release candidate for 1.0.0. Not yet published.
+Second release candidate. Documentation only: no code changes.
+
+- Every package has a complete, self-contained README for its npm page: install, a runnable quick start, its rules or features, options and its full public API.
+- The library guide's declarative rule example no longer nests check parameters under `params`, which the engine rejects.
+
+## 1.0.0-rc.1 (published 2026-12-22)
+
+First release candidate for 1.0.0, published on npm under the `next` tag.
 
 ### Breaking
 

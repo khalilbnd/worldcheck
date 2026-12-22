@@ -1,6 +1,6 @@
 {
   "name": "@worldcheck/packs",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0-rc.2",
   "description": "Rule pack specification, validating loader and built-in draft packs (GDPR, Algeria Law 18-07, California CCPA and Brazil LGPD skeletons) for WorldCheck.",
   "license": "Apache-2.0",
   "type": "module",

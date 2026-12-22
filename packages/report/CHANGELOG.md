@@ -1,5 +1,12 @@
 # @worldcheck/report
 
+## 1.0.0-rc.2
+
+### Patch Changes
+
+- Complete, self-contained README for the npm page: install, a runnable quick start, features and options, and the full public API. No code changes.
+- Updated dependencies: `@worldcheck/core` 1.0.0-rc.2.
+
 ## 1.0.0-rc.1
 
 ### Major Changes

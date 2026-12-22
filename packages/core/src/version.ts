@@ -1,3 +1,3 @@
 // Kept in sync with package.json by `pnpm sync-version`; a test checks it.
 export const ENGINE_NAME = '@worldcheck/core';
-export const ENGINE_VERSION = '1.0.0-rc.1';
+export const ENGINE_VERSION = '1.0.0-rc.2';

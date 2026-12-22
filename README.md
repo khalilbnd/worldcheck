@@ -15,7 +15,7 @@ WorldCheck is an open-source TypeScript engine that evaluates data against quali
 
 ## Status
 
-**1.0.0-rc.1**, the first release candidate. It is not published to npm yet. All six phases of the implementation plan are in place:
+**1.0.0-rc.2**, a release candidate, on npm under the `next` tag (`npm install @worldcheck/cli@next`). All six phases of the implementation plan are in place:
 
 - `@worldcheck/cli`: the `worldcheck` command: `validate`, `check` by domain, `evaluate` by jurisdiction, `report`, `verify` and `rules`, with CI exit codes and a `worldcheck.config.json` file.
 - `@worldcheck/core`: contracts, rule registry, evaluator, JSON and streaming CSV input, declarative checks, a safe expression language and a text report.

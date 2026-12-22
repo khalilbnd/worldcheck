@@ -1,6 +1,6 @@
 {
   "name": "@worldcheck/report",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0-rc.2",
   "description": "Self-contained HTML reports and verifiable audit records for WorldCheck.",
   "license": "Apache-2.0",
   "type": "module",

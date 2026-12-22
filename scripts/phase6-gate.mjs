@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const VERSION = '1.0.0-rc.1';
+const VERSION = '1.0.0-rc.2';
 const PACKAGES = ['core', 'quality', 'privacy', 'integrity', 'packs', 'report', 'cli'];
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 const node = (args) =>

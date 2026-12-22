@@ -20,18 +20,14 @@
  * card numbers and IBANs.
  */
 import {
-  anyToken,
   compareStrings,
   ibanValid,
-  isBlank,
-  leavesOf,
   luhnValid,
   matchesFormat,
-  nameTokens,
   type Dataset,
   type JsonValue,
-  type NameMatcher,
 } from '@worldcheck/core';
+import { anyToken, isBlank, leavesOf, nameTokens, type NameMatcher } from '@worldcheck/core/extend';
 
 /** How sensitive a category is. Ordered from least to most sensitive. */
 export type Sensitivity = 'personal' | 'sensitive' | 'special-category';
@@ -81,7 +77,10 @@ const joinedKey =
 
 const digitsOf = (text: string): string => text.replace(/\D/g, '');
 
-/** A phone number as people write it: optional +, 8 to 15 digits, common separators. */
+/**
+ * A phone number as people write it: optional +, 8 to 15 digits, common separators.
+ * @experimental May change in a minor release; see the API stability guide.
+ */
 export function looksLikePhone(text: string): boolean {
   const t = text.trim();
   if (!/^\+?[\d\s().-]{7,24}$/.test(t)) return false;
@@ -93,7 +92,10 @@ export function looksLikePhone(text: string): boolean {
   return t.startsWith('+') || t.startsWith('0') || /[\s().-]/.test(t);
 }
 
-/** 13 to 19 digits (spaces or hyphens allowed) with a valid Luhn check digit. */
+/**
+ * 13 to 19 digits (spaces or hyphens allowed) with a valid Luhn check digit.
+ * @experimental May change in a minor release; see the API stability guide.
+ */
 export function looksLikeCardNumber(text: string): boolean {
   const t = text.trim();
   if (!/^[\d\s-]{13,23}$/.test(t)) return false;
@@ -442,6 +444,7 @@ export function detectPersonalData(
 /**
  * `detectPersonalData` with default options for one dataset, cached per
  * records array, so several rules can share one scan.
+ * @experimental May change in a minor release; see the API stability guide.
  */
 export function detectCached(dataset: Dataset, options: DetectionOptions = {}): DetectionResult {
   const key = JSON.stringify([

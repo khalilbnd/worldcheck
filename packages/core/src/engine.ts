@@ -8,7 +8,7 @@ import {
 } from './errors.js';
 import { listFactKeys, lookupFact } from './facts.js';
 import { datasetFingerprint } from './hash.js';
-import { clearHostTimeout, createAbortController, setHostTimeout } from './host.js';
+import { clearHostTimeout, createAbortController, hostNow, setHostTimeout } from './host.js';
 import { RuleRegistry, assessApplicability, type RuleSelector } from './registry.js';
 import {
   DISCLAIMER,
@@ -516,12 +516,21 @@ class Run {
     // 5. Run.
     let implementation: () => RuleResult | Promise<RuleResult>;
     const controller = createAbortController();
+    const timeoutMs = rule.timeoutMs ?? this.#settings.defaultTimeoutMs;
+    // Set when the rule's code starts to run (see below).
+    let startedAt = Number.POSITIVE_INFINITY;
     const execCtx: RuleExecutionContext = {
       rule,
       context: this.#ctx,
       datasets: this.#datasetList,
       asOf: this.#asOf,
       signal: controller.signal,
+      checkTime: () => {
+        if (hostNow() - startedAt > timeoutMs) {
+          controller.abort();
+          throw new RuleTimeoutError(rule.id, timeoutMs);
+        }
+      },
       dataset: (name) => this.#datasets.get(name),
       fact: (key) => lookupFact(this.#ctx.facts, key),
       requireFact: (key) => {
@@ -547,7 +556,6 @@ class Run {
       implementation = () => handler(check, execCtx);
     }
 
-    const timeoutMs = rule.timeoutMs ?? this.#settings.defaultTimeoutMs;
     await this.#semaphore.acquire();
     let handle: unknown;
     let raw: unknown;
@@ -558,7 +566,14 @@ class Run {
           reject(new RuleTimeoutError(rule.id, timeoutMs));
         }, timeoutMs);
       });
-      raw = await Promise.race([Promise.resolve().then(implementation), timeout]);
+      // The clock for checkTime starts when the rule's code starts. Rules that
+      // got a slot at the same time run one after another when they are
+      // synchronous, and one rule's time must not count against the next.
+      const started = Promise.resolve().then(() => {
+        startedAt = hostNow();
+        return implementation();
+      });
+      raw = await Promise.race([started, timeout]);
     } catch (error) {
       if (error instanceof MissingFactError) {
         const f = decided(

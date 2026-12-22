@@ -17,17 +17,15 @@
  * No matching data gives `not_applicable`; a missing fact gives `unknown`.
  * Evidence lists the detected fields with category and confidence.
  */
+import { type Dataset, type EvidenceInput, type RuleResult } from '@worldcheck/core';
 import {
   conditionalFactResult,
   defineCheck,
   Params,
   readFactCondition,
   targetDatasets,
-  type Dataset,
-  type EvidenceInput,
   type FactCondition,
-  type RuleResult,
-} from '@worldcheck/core';
+} from '@worldcheck/core/extend';
 import {
   CLASSIFICATION_ORDER,
   detectCached,

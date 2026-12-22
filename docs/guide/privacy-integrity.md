@@ -102,8 +102,9 @@ When the inferences do not fit your data, write explicit declarative rules inste
 The core has a synchronous SHA-256 in plain TypeScript, so it uses no host crypto APIs (see [ADR-007](../adr/007-hashing.md)).
 
 - `canonicalHash(value)`: `sha256:` over canonical JSON (sorted keys). Key order does not matter.
-- `fingerprintRecords(records)` and `datasetFingerprint(dataset)`: SHA-256 over each record's canonical JSON plus a line feed, in order. This is streamed record by record, so a large dataset is never serialized as a whole.
-- `hmacSha256Hex(key, message)`, `sha256Hex(data)` and the incremental `Sha256` class.
+- `datasetFingerprint(dataset)`: SHA-256 over each record's canonical JSON plus a line feed, in order. This is streamed record by record, so a large dataset is never serialized as a whole.
+- `hmacSha256Hex(key, message)` and `sha256Hex(data)`.
+- For building your own checks, `fingerprintRecords(records)` and the incremental `Sha256` class are in the experimental `@worldcheck/core/extend` entry point (see [API stability](./api-stability.md)).
 
 Every report lists its inputs with name, format, record count and fingerprint. A fingerprint proves which data a report was produced from. It says nothing about whether that data is true. Turn fingerprints off with `new Engine({ fingerprintInputs: false })`.
 

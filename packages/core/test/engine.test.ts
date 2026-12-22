@@ -359,6 +359,58 @@ describe('Engine: isolation, timeouts and concurrency', () => {
     expect(byId(report.findings, 'fast').outcome).toBe('pass');
   });
 
+  it('times out synchronous rules that check the time', async () => {
+    const spin = (ms: number) => {
+      const end = performance.now() + ms;
+      while (performance.now() < end) {
+        /* busy */
+      }
+    };
+    const engine = setup([
+      codeRule('stuck', undefined, {
+        timeoutMs: 5,
+        evaluate: (ctx) => {
+          for (;;) ctx.checkTime();
+        },
+      }),
+      // Three synchronous rules start together and run one after another;
+      // each is charged only its own 30 ms, so none reaches 50 ms.
+      ...['a', 'b', 'c'].map((id) =>
+        codeRule(id, undefined, {
+          timeoutMs: 50,
+          evaluate: (ctx) => {
+            spin(30);
+            ctx.checkTime();
+            return { outcome: 'pass' as const };
+          },
+        }),
+      ),
+    ]);
+    const report = await engine.evaluate();
+    expect(byId(report.findings, 'stuck')).toMatchObject({
+      outcome: 'not_assessed',
+      reason: { code: 'timeout' },
+      message: 'Rule exceeded its time limit of 5 ms',
+    });
+    for (const id of ['a', 'b', 'c']) expect(byId(report.findings, id).outcome).toBe('pass');
+  });
+
+  it('enforces time limits inside built-in checks on large data', async () => {
+    const records = Array.from({ length: 200_000 }, (_, i) => ({
+      id: i,
+      email: `u${i}@example.com`,
+    }));
+    const engine = setup([
+      declarativeRule(
+        'emails',
+        { type: 'format', dataset: 'users', field: 'email', format: 'email' },
+        { timeoutMs: 1 },
+      ),
+    ]);
+    const report = await engine.evaluate({ datasets: [{ name: 'users', records }] });
+    expect(byId(report.findings, 'emails').reason?.code).toBe('timeout');
+  });
+
   it('uses the engine default timeout', async () => {
     const engine = setup(
       [codeRule('slow', () => delay(50).then(() => ({ outcome: 'pass' as const })))],

@@ -4,11 +4,9 @@ import { describe, expect, it } from 'vitest';
 import {
   Engine,
   RuleRegistry,
-  Sha256,
   canonicalHash,
   checksumValid,
   datasetFingerprint,
-  fingerprintRecords,
   formatReport,
   gtinValid,
   hmacSha256Hex,
@@ -18,11 +16,11 @@ import {
   isbn13Valid,
   luhnValid,
   sha256Hex,
-  utf8Encode,
   type Dataset,
   type DeclarativeCheck,
   type Finding,
 } from '../src/index.js';
+import { Sha256, fingerprintRecords, utf8Encode } from '../src/extend.js';
 import { clock, codeRule, declarativeRule } from './helpers.js';
 
 describe('sha256', () => {

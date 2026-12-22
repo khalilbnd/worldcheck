@@ -15,6 +15,7 @@ interface HostTextDecoder {
 }
 
 interface HostGlobals {
+  performance?: { now(): number };
   setTimeout(handler: () => void, timeoutMs: number): unknown;
   clearTimeout(handle: unknown): void;
   AbortController: new () => HostAbortController;
@@ -32,6 +33,11 @@ export function setHostTimeout(handler: () => void, timeoutMs: number): unknown 
 
 export function clearHostTimeout(handle: unknown): void {
   host.clearTimeout(handle);
+}
+
+/** Milliseconds from a monotonic clock where there is one, for measuring time limits. */
+export function hostNow(): number {
+  return host.performance?.now() ?? Date.now();
 }
 
 export function createAbortController(): HostAbortController {

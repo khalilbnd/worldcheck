@@ -14,20 +14,17 @@
  */
 import { Validator, type OutputUnit, type Schema } from '@cfworker/json-schema';
 import {
-  Params,
-  Tally,
   checkPatternSafety,
-  defineCheck,
   formatPath,
   maskValue,
   resolveSelector,
-  targetDatasets,
   type Dataset,
   type EvidenceInput,
   type JsonValue,
   type PathSegment,
   type RuleResult,
 } from '@worldcheck/core';
+import { Params, Tally, defineCheck, targetDatasets } from '@worldcheck/core/extend';
 
 const DRAFTS = ['4', '7', '2019-09', '2020-12'] as const;
 type Draft = (typeof DRAFTS)[number];
@@ -141,7 +138,7 @@ export const jsonSchemaCheck = defineCheck({
   run(params, ctx) {
     const datasets = targetDatasets(ctx, params.dataset);
     if (!Array.isArray(datasets)) return datasets as RuleResult;
-    const tally = new Tally();
+    const tally = new Tally(ctx);
     for (const ds of datasets as readonly Dataset[]) {
       ds.records.forEach((record, index) => {
         let result;

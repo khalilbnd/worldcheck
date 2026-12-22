@@ -10,14 +10,11 @@
 import {
   COUNTRY_CODES,
   CURRENCY_CODES,
-  Tally,
   canonicalJson,
   formatPath,
   jsonType,
   maskValue,
   matchesFormat,
-  parseIsoTimestamp,
-  targetDatasets,
   type CodeRule,
   type Dataset,
   type EvidenceInput,
@@ -25,13 +22,18 @@ import {
   type RuleExecutionContext,
   type RuleResult,
   type Severity,
+} from '@worldcheck/core';
+import {
+  Tally,
+  parseIsoTimestamp,
+  targetDatasets,
   anyToken,
   isBlank,
   leavesOf,
   nameTokens,
   topLevelFields,
   type NameMatcher,
-} from '@worldcheck/core';
+} from '@worldcheck/core/extend';
 
 /** Version shared by the rules in this release of the package. */
 export const QUALITY_RULES_VERSION = '0.1.0';
@@ -77,7 +79,7 @@ function overDatasets(
 ): RuleResult {
   const datasets = targetDatasets(ctx, undefined);
   if (!Array.isArray(datasets)) return datasets as RuleResult;
-  const tally = new Tally();
+  const tally = new Tally(ctx);
   for (const ds of datasets as readonly Dataset[]) visit(ds, tally);
   return done(tally);
 }
@@ -97,12 +99,22 @@ function fieldRule(
 ): CodeRule {
   return rule(meta, (ctx) => {
     const patterns = new Set<string>();
+    // The same few keys repeat in every record: decide each one once.
+    const decided = new Map<string, boolean>();
+    const matches = (key: string): boolean => {
+      let ok = decided.get(key);
+      if (ok === undefined) {
+        ok = matcher(nameTokens(key), key);
+        decided.set(key, ok);
+      }
+      return ok;
+    };
     return overDatasets(
       ctx,
       (ds, tally) => {
         leavesOf(ds).forEach((leaves, record) => {
           for (const leaf of leaves) {
-            if (leaf.key === '' || !matcher(nameTokens(leaf.key), leaf.key)) continue;
+            if (leaf.key === '' || !matches(leaf.key)) continue;
             patterns.add(leaf.pattern);
             if (isBlank(leaf.value)) continue;
             const verdict = test(leaf.value, ctx);
@@ -288,7 +300,9 @@ export function qualityRules(options: QualityOptions = {}): CodeRule[] {
             if (n === 0) return;
             for (const field of topLevelFields(ds)) {
               let blank = 0;
+              let n303 = 0;
               for (const r of ds.records) {
+                if ((++n303 & 4095) === 0) ctx.checkTime();
                 if (isBlank(Object.prototype.hasOwnProperty.call(r, field) ? r[field] : undefined))
                   blank++;
               }
@@ -423,7 +437,9 @@ export function qualityRules(options: QualityOptions = {}): CodeRule[] {
           ctx,
           (ds, tally) => {
             const types = new Map<string, Map<string, number>>();
+            let n438 = 0;
             for (const leaves of leavesOf(ds)) {
+              if ((++n438 & 4095) === 0) ctx.checkTime();
               for (const leaf of leaves) {
                 if (leaf.value === null) continue;
                 const t = jsonType(leaf.value);
@@ -540,6 +556,7 @@ export function qualityRules(options: QualityOptions = {}): CodeRule[] {
               found = true;
               const seen = new Map<string, number>();
               ds.records.forEach((r, i) => {
+                if ((i & 4095) === 0) ctx.checkTime();
                 const v = Object.prototype.hasOwnProperty.call(r, field) ? r[field] : undefined;
                 if (isBlank(v)) return;
                 const key = canonicalJson(v);

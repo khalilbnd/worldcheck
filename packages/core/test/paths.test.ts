@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   SelectorError,
   formatPath,
-  listLeaves,
   parseSelector,
   resolveSelector,
   select,
   type JsonValue,
 } from '../src/index.js';
+import { listLeaves } from '../src/extend.js';
 
 describe('parseSelector', () => {
   it('parses keys, indexes, wildcards and quoted keys', () => {

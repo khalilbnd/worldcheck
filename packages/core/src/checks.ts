@@ -197,19 +197,35 @@ export class Tally {
   undecided = 0;
   readonly failures: EvidenceInput[] = [];
   readonly unclear: EvidenceInput[] = [];
+  readonly #clock: { checkTime(): void } | undefined;
+
+  /**
+   * Pass the rule's execution context to enforce its time limit: every 4096
+   * values counted, the tally calls `checkTime()`.
+   */
+  constructor(clock?: { checkTime(): void }) {
+    this.#clock = clock;
+  }
+
+  #tick(): void {
+    if (this.#clock !== undefined && (this.checked & 4095) === 0) this.#clock.checkTime();
+  }
 
   pass(): void {
     this.checked++;
+    this.#tick();
   }
 
   fail(evidence: EvidenceInput): void {
     this.checked++;
+    this.#tick();
     this.failed++;
     if (this.failures.length < MAX_EVIDENCE) this.failures.push(evidence);
   }
 
   unsure(evidence: EvidenceInput): void {
     this.checked++;
+    this.#tick();
     this.undecided++;
     if (this.unclear.length < MAX_EVIDENCE) this.unclear.push(evidence);
   }
@@ -295,7 +311,7 @@ export const requiredCheck = defineCheck({
   run(params, ctx) {
     const datasets = targetDatasets(ctx, params.dataset);
     if (isResult(datasets)) return datasets;
-    const tally = new Tally();
+    const tally = new Tally(ctx);
     for (const field of params.fields) {
       forEachValue(datasets, field.segments, false, (value, at) => {
         if (value === undefined) tally.fail({ ...at, note: 'missing' });
@@ -335,7 +351,7 @@ export const typeCheck = defineCheck({
   run(params, ctx) {
     const datasets = targetDatasets(ctx, params.dataset);
     if (isResult(datasets)) return datasets;
-    const tally = new Tally();
+    const tally = new Tally(ctx);
     forEachValue(datasets, params.field.segments, false, (value, at) => {
       if (value === undefined) return;
       const actual = jsonType(value);
@@ -391,7 +407,7 @@ export const formatCheck = defineCheck({
   run(params, ctx) {
     const datasets = targetDatasets(ctx, params.dataset);
     if (isResult(datasets)) return datasets;
-    const tally = new Tally();
+    const tally = new Tally(ctx);
     forEachValue(datasets, params.field.segments, true, (value, at) => {
       if (typeof value !== 'string') {
         tally.fail({
@@ -474,7 +490,7 @@ export const rangeCheck = defineCheck({
     const datasets = targetDatasets(ctx, params.dataset);
     if (isResult(datasets)) return datasets;
     const asOf = parseIsoTimestamp(ctx.asOf) as number;
-    const tally = new Tally();
+    const tally = new Tally(ctx);
     forEachValue(datasets, params.field.segments, true, (value, at) => {
       const problems: string[] = [];
       if (params.kind !== undefined) {
@@ -558,7 +574,7 @@ export const enumCheck = defineCheck({
   run(params, ctx) {
     const datasets = targetDatasets(ctx, params.dataset);
     if (isResult(datasets)) return datasets;
-    const tally = new Tally();
+    const tally = new Tally(ctx);
     forEachValue(datasets, params.field.segments, true, (value, at) => {
       const key =
         params.ignoreCase && typeof value === 'string'
@@ -585,11 +601,12 @@ export const uniqueCheck = defineCheck({
   run(params, ctx) {
     const datasets = targetDatasets(ctx, params.dataset);
     if (isResult(datasets)) return datasets;
-    const tally = new Tally();
+    const tally = new Tally(ctx);
     const label = params.fields.map((f) => `"${f.text}"`).join(' + ');
     for (const ds of datasets) {
       const firstSeen = new Map<string, number>();
       ds.records.forEach((record, index) => {
+        if ((index & 4095) === 0) ctx.checkTime();
         const values: JsonValue[] = [];
         for (const f of params.fields) {
           const v = resolveSelector(record, f.segments)[0]?.value;
@@ -642,10 +659,11 @@ export const expressionCheck = defineCheck({
     const datasets = targetDatasets(ctx, params.dataset);
     if (isResult(datasets)) return datasets;
     const env = { asOf: ctx.asOf };
-    const tally = new Tally();
+    const tally = new Tally(ctx);
     const fields = params.expression.fields.join(', ');
     for (const ds of datasets) {
       ds.records.forEach((record, index) => {
+        if ((index & 4095) === 0) ctx.checkTime();
         if (params.when !== undefined && params.when.evaluate(record, env) !== true) return;
         const result = params.expression.evaluate(record, env);
         const at: EvidenceInput = { dataset: ds.name, record: index };
@@ -694,7 +712,7 @@ export const recordCountCheck = defineCheck({
   run(params, ctx) {
     const datasets = targetDatasets(ctx, params.dataset);
     if (isResult(datasets)) return datasets;
-    const tally = new Tally();
+    const tally = new Tally(ctx);
     for (const ds of datasets) {
       const n = ds.records.length;
       if (
@@ -791,12 +809,13 @@ export const referenceCheck = defineCheck({
       );
       if (key !== undefined) known.add(key);
     }
-    const tally = new Tally();
+    const tally = new Tally(ctx);
     const label = params.fields.map((f) => `"${f.text}"`).join(' + ');
     const targetLabel = params.target.fields.map((f) => `"${f.text}"`).join(' + ');
     const what = `${label} must match ${targetLabel} in ${params.target.dataset}`;
     for (const ds of datasets) {
       ds.records.forEach((record, index) => {
+        if ((index & 4095) === 0) ctx.checkTime();
         if (params.fields.length === 1) {
           const field = params.fields[0] as { segments: PathSegment[] };
           for (const m of resolveSelector(record, field.segments)) {
@@ -852,7 +871,7 @@ export const checksumCheck = defineCheck({
   run(params, ctx) {
     const datasets = targetDatasets(ctx, params.dataset);
     if (isResult(datasets)) return datasets;
-    const tally = new Tally();
+    const tally = new Tally(ctx);
     forEachValue(datasets, params.field.segments, true, (value, at) => {
       let text: string | undefined;
       if (typeof value === 'string') text = value;

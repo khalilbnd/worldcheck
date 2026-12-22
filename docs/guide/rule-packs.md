@@ -85,7 +85,7 @@ README.md    generated from pack.json and rules.json
 | `coverage`             | yes                   | `complete`, `partial` or `skeleton`                                                        |
 | `jurisdictions`        | yes                   | Codes the rules apply to (default for each rule)                                           |
 | `sources`              | yes                   | Texts cited: `id`, `title`, `citation`, `url` (https), optional `language` and `consulted` |
-| `requires`             | no                    | `engine` version range (`>=0.1.0-alpha.0 <1.0.0`) and `checkTypes` used                    |
+| `requires`             | no                    | `engine` version range (`>=1.0.0 <2.0.0`) and `checkTypes` used                            |
 | `reviews`              | for reviewed/approved | `reviewer`, `role`, `date`, `status` (`reviewed` or `approved`), `notes`                   |
 | `notes`                | no                    | Limits users must know                                                                     |
 | `files`                | yes                   | `{ "rules": "rules.json", "tests": "tests.json" }`                                         |

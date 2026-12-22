@@ -9,7 +9,6 @@ export {
   qualityRules,
   type QualityOptions,
 } from './rules.js';
-export { nameTokens } from '@worldcheck/core';
 
 /**
  * Adds the quality rules and the `json-schema` check type to an engine.

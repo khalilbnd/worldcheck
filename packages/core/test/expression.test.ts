@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  ExpressionError,
-  compileExpression,
-  parseIsoTimestamp,
-  type JsonValue,
-} from '../src/index.js';
+import { type JsonValue } from '../src/index.js';
+import { ExpressionError, compileExpression, parseIsoTimestamp } from '../src/extend.js';
 
 const env = { asOf: '2026-12-21' };
 const run = (source: string, record: JsonValue = {}): JsonValue =>

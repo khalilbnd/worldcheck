@@ -1,6 +1,6 @@
 {
   "name": "@worldcheck/core",
-  "version": "0.1.0-alpha.2",
+  "version": "1.0.0-rc.1",
   "description": "Deterministic, explainable rules engine: registry, evaluator and report contracts.",
   "license": "Apache-2.0",
   "type": "module",
@@ -21,6 +21,16 @@
       "require": {
         "types": "./dist/index.d.cts",
         "default": "./dist/index.cjs"
+      }
+    },
+    "./extend": {
+      "import": {
+        "types": "./dist/extend.d.ts",
+        "default": "./dist/extend.js"
+      },
+      "require": {
+        "types": "./dist/extend.d.cts",
+        "default": "./dist/extend.cjs"
       }
     },
     "./schemas/*": "./schemas/*",

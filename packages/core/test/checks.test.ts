@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BUILTIN_CHECKS,
-  DATA_CHECKS,
   Engine,
   RuleRegistry,
   formatReport,
@@ -10,6 +8,7 @@ import {
   type DeclarativeCheck,
   type Finding,
 } from '../src/index.js';
+import { BUILTIN_CHECKS, DATA_CHECKS, Tally } from '../src/extend.js';
 import { clock, declarativeRule } from './helpers.js';
 
 const customers: Dataset = {
@@ -393,5 +392,21 @@ describe('reports from declarative checks', () => {
     const report = await new Engine({ registry, clock }).evaluate({ datasets: [customers] });
     const text = JSON.stringify(report) + formatReport(report);
     for (const raw of ['not-an-email', 'ACTIVE', 'gone', '"41"']) expect(text).not.toContain(raw);
+  });
+});
+
+describe('Tally time checks', () => {
+  it('asks the rule clock every 4096 values', () => {
+    let calls = 0;
+    const tally = new Tally({
+      checkTime: () => {
+        calls++;
+      },
+    });
+    for (let i = 0; i < 8192; i++) tally.pass();
+    tally.fail({ dataset: 'd', record: 0 });
+    tally.unsure({ dataset: 'd', record: 1 });
+    expect(calls).toBe(2);
+    expect(new Tally().result('x').outcome).toBe('unknown');
   });
 });

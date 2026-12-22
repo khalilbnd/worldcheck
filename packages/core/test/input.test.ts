@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { describeParseError } from '../src/input-json.js';
 import {
   InputError,
   csvDataset,
@@ -6,11 +7,9 @@ import {
   jsonType,
   maskString,
   maskValue,
-  parseCsvRows,
   parseJson,
-  toJsonValue,
-  type CsvRow,
 } from '../src/index.js';
+import { parseCsvRows, toJsonValue, type CsvRow } from '../src/extend.js';
 
 async function rows(
   source: Parameters<typeof parseCsvRows>[0],
@@ -65,6 +64,34 @@ describe('parseJson', () => {
     expect(parseJson('["[[[[", 1]', { maxDepth: 1 })).toEqual(['[[[[', 1]);
     expect(() => parseJson('[1,2]', { maxChars: 3 })).toThrow(/larger than 3/);
     expect(() => parseJson('{bad')).toThrow(/Invalid JSON/);
+    // The parser's message quotes input text; ours keeps only the position.
+    for (const bad of ['{"email": bob@example.com}', '{"name": "Alice Martin', '["ok",']) {
+      let message = '';
+      try {
+        parseJson(bad);
+      } catch (error) {
+        message = (error as Error).message;
+      }
+      expect(message).toMatch(/^Invalid JSON: /);
+      expect(message).not.toMatch(/bob|example|Alice|Martin/);
+    }
+    expect(describeParseError(new SyntaxError('Unexpected end of JSON input'))).toBe(
+      'input ends too early',
+    );
+    expect(
+      describeParseError(
+        new SyntaxError(
+          'Bad control character in string literal in JSON at position 7 (line 1 column 8)',
+        ),
+      ),
+    ).toBe('control character in a string at line 1, column 8');
+    expect(describeParseError(new SyntaxError('Unterminated string in JSON at position 12'))).toBe(
+      'unterminated string at position 12',
+    );
+    expect(describeParseError(new SyntaxError('Bad escaped character in JSON at position 3'))).toBe(
+      'bad escape in a string at position 3',
+    );
+    expect(describeParseError('x')).toBe('unexpected character');
     expect(() => parseJson(5 as never)).toThrow(/must be text/);
   });
 });

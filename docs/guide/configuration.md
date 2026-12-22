@@ -44,7 +44,35 @@ reported instead of ignored.
 | `report`                        | `format` (`text`, `json`, `html`), `out` (file) and `title`.                                                                               |
 | `auditLog`                      | File to append an [audit record](./audit.md) to on every run.                                                                              |
 | `failOn`                        | `fail`, `review` or `never`; see [exit codes](./cli.md#exit-codes).                                                                        |
+| `ruleTimeoutMs`                 | Time limit per rule, in milliseconds. Default 60000, at most 600000. A rule that runs out of time is "not assessed".                       |
+| `packPins`                      | Locks rule packs to a version and digest; see [Locking rule packs](#locking-rule-packs).                                                   |
 | `quality.missingValueThreshold` | Share of records (0 to 1) that may lack a value before `quality.fields.missing-values` fails. Default 0.2.                                 |
+
+## Locking rule packs
+
+A rule pack's digest is a SHA-256 hash of its manifest, rules and tests. Pin
+it, and a run refuses any pack whose content has changed, whether by an
+upgrade or by tampering. `worldcheck rules -j EU` prints the version and
+digest of each pack:
+
+```text
+PACK  VERSION  STATUS  DIGEST
+gdpr  0.1.0  draft  sha256:3f1c…
+```
+
+Copy them into the config:
+
+```json
+{
+  "packPins": {
+    "gdpr": { "version": "0.1.0", "digest": "sha256:3f1c…" }
+  }
+}
+```
+
+A pin for a pack that a run does not load is ignored, so one config can lock
+every pack you use. The report and the audit record name the version and
+digest of each pack that ran.
 
 ## Facts
 

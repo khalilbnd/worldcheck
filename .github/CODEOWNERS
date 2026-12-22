@@ -1,0 +1,11 @@
+# Reviewers requested automatically for pull requests. At launch there is one
+# core maintainer; domain maintainers are added here as GOVERNANCE.md describes.
+*                         @khalilbnd
+
+# Regulatory rule packs need a reviewer who did not write the rule.
+/packages/packs/packs/    @khalilbnd
+
+# Security-relevant code.
+/packages/core/src/input-*.ts     @khalilbnd
+/packages/core/src/safe-regex.ts  @khalilbnd
+/SECURITY.md                      @khalilbnd

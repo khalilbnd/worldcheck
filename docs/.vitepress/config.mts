@@ -12,7 +12,8 @@ export default defineConfig({
   lang: 'en',
   cleanUrls: true,
   outDir: 'dist',
-  srcExclude: ['dist/**', '**/node_modules/**'],
+  // launch/ holds drafts (release notes, launch post) kept with the source, not published on the site.
+  srcExclude: ['dist/**', '**/node_modules/**', 'launch/**'],
   rewrites: { 'adr/README.md': 'adr/index.md' },
   // No analytics, fonts or other third-party requests.
   head: [['meta', { name: 'referrer', content: 'no-referrer' }]],
@@ -64,6 +65,14 @@ export default defineConfig({
           { text: 'Data quality', link: '/guide/data-quality' },
           { text: 'Privacy and integrity', link: '/guide/privacy-integrity' },
           { text: 'Rule packs and jurisdictions', link: '/guide/rule-packs' },
+        ],
+      },
+      {
+        text: 'Project',
+        items: [
+          { text: 'API stability', link: '/guide/api-stability' },
+          { text: 'Benchmarks', link: '/guide/benchmarks' },
+          { text: 'Security review', link: '/guide/security-review' },
         ],
       },
       {

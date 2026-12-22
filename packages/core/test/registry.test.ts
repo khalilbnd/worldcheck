@@ -4,8 +4,8 @@ import {
   DuplicateRuleError,
   RuleRegistry,
   RuleValidationError,
-  assessApplicability,
 } from '../src/index.js';
+import { assessApplicability } from '../src/extend.js';
 import { codeRule } from './helpers.js';
 
 describe('RuleRegistry', () => {

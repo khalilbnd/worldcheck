@@ -1,4 +1,4 @@
-# Benchmarks
+# Performance and limits
 
 These numbers are for a full `check`: all 31 quality, privacy and integrity rules, on one customer file with 10 columns. The figures are from `benchmarks/results.json` in the repository.
 

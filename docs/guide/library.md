@@ -1,4 +1,4 @@
-# Library API
+# Library usage
 
 Everything the command line does is available from code. The packages:
 

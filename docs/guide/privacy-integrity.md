@@ -2,7 +2,9 @@
 
 This guide covers `@worldcheck/privacy`, `@worldcheck/integrity` and the parts of `@worldcheck/core` they build on: hashing, checksums and the evidence model. For reading data and writing declarative rules, see the [data quality guide](data-quality.md).
 
-> These are technical checks. A privacy finding says what the data shows, or which recorded fact is missing. It does not say whether processing is lawful. Missing facts give `unknown`, never `pass`.
+::: info Technical checks, not legal analysis
+These are technical checks. A privacy finding says what the data shows, or which recorded fact is missing. It does not say whether processing is lawful. Missing facts give `unknown`, never `pass`.
+:::
 
 ```ts
 import { createReadStream } from 'node:fs';

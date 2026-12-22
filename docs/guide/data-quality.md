@@ -1,6 +1,6 @@
-# Data quality: input, declarative rules and the quality package
+# Data quality
 
-This guide covers what Phase 2 added: reading JSON and CSV, addressing fields, writing declarative rules, and the `@worldcheck/quality` rules. For how rules are run and results combined, see the [evaluator specification](../architecture/evaluator.md).
+This guide covers reading JSON and CSV, addressing fields, writing declarative rules, and the `@worldcheck/quality` rules. For how rules are run and results combined, see the [evaluator specification](../architecture/evaluator.md).
 
 ## Reading data
 

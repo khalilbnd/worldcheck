@@ -9,7 +9,9 @@ A rule pack is a versioned set of declarative rules for one legal or policy text
 | [`us-ca-ccpa`](../../packages/packs/packs/us-ca-ccpa/README.md) | California Consumer Privacy Act               | skeleton | 3     |
 | [`br-lgpd`](../../packages/packs/packs/br-lgpd/README.md)       | Brazil LGPD                                   | skeleton | 4     |
 
-> **Draft packs are not legal analysis.** No qualified lawyer has reviewed them yet, so they report what the data and the facts you supply show for selected provisions. Draft rules do not run unless you pass `includeDraft: true`, and every result they give is labelled draft. A pass from any pack, draft or approved, does not mean you comply with the law.
+::: warning Draft packs are not legal analysis
+No qualified lawyer has reviewed them yet, so they report what the data and the facts you supply show for selected provisions. Draft rules do not run unless you pass `includeDraft: true`, and every result they give is labelled draft. A pass from any pack, draft or approved, does not mean you comply with the law.
+:::
 
 ## Using packs
 

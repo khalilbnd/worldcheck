@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Fails when a dependency has a license outside the allowed list. Runtime
 // dependencies ship to users, so they must be permissive; development tools
-// may also be MPL-2.0 (file-level copyleft, never bundled into our packages).
+// may also be MPL-2.0 (file-level copyleft, never bundled into our packages),
+// and OFL-1.1 for the documentation site's fonts (free to use and embed; only
+// selling the fonts on their own is forbidden).
 //
 //   node scripts/license-check.mjs
 import { execSync } from 'node:child_process';
@@ -16,7 +18,7 @@ const PERMISSIVE = [
   'BlueOak-1.0.0',
   'CC0-1.0',
 ];
-const DEV_ONLY = ['MPL-2.0', 'CC-BY-4.0', 'Python-2.0'];
+const DEV_ONLY = ['MPL-2.0', 'CC-BY-4.0', 'Python-2.0', 'OFL-1.1'];
 
 function licenses(prod) {
   // A fixed command string: nothing user-supplied reaches the shell.

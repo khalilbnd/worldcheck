@@ -16,13 +16,13 @@ information.
 
 Each rule ends in exactly one outcome:
 
-| Outcome          | Meaning                           | Typical cause                                                                                   |
-| ---------------- | --------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `pass`           | The rule was assessed and passed. |                                                                                                 |
-| `fail`           | The rule was assessed and failed. | Bad values, missing records, a fact that does not meet the rule.                                |
-| `unknown`        | The rule could not decide.        | A fact it needs was not supplied; the report names it under **Missing**.                        |
-| `not_assessed`   | The rule did not run.             | It is a draft and drafts were not included; it errored or timed out; its settings were invalid. |
-| `not_applicable` | The rule does not apply.          | Another jurisdiction, or no field of the kind it checks.                                        |
+| Outcome                           | Meaning                           | Typical cause                                                                                   |
+| --------------------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------- |
+| <Outcome>pass</Outcome>           | The rule was assessed and passed. |                                                                                                 |
+| <Outcome>fail</Outcome>           | The rule was assessed and failed. | Bad values, missing records, a fact that does not meet the rule.                                |
+| <Outcome>unknown</Outcome>        | The rule could not decide.        | A fact it needs was not supplied; the report names it under **Missing**.                        |
+| <Outcome>not_assessed</Outcome>   | The rule did not run.             | It is a draft and drafts were not included; it errored or timed out; its settings were invalid. |
+| <Outcome>not_applicable</Outcome> | The rule does not apply.          | Another jurisdiction, or no field of the kind it checks.                                        |
 
 Missing information never becomes a pass. If a rule needs to know your
 retention period and you have not said, the rule is "unknown" until you do.
@@ -49,7 +49,7 @@ retention period and you have not said, the rule is "unknown" until you do.
 ## The header
 
 ```text
-Generated 2026-12-21T09:00:00.000Z · as of 2026-12-21 · @worldcheck/core 0.1.0
+Generated 2026-12-21T09:00:00.000Z · as of 2026-12-21 · @worldcheck/core 1.0.0-rc.2
 Context: jurisdictions EU · 3 facts provided
 Inputs: customers (csv, 4 records, sha256:5c10e1a3e213…)
 Rule packs: gdpr@0.1.0

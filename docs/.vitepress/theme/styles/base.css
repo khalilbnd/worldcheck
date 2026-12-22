@@ -1,0 +1,326 @@
+/* ==========================================================================
+   WorldCheck docs: design tokens and base styles.
+   Paper and ink: warm paper neutrals, one blue-black ink accent, and the five
+   outcome colors kept for what they mean. Green is pass, so the accent is not.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --bg: #f9f9f7;
+  --bg-elev: #ffffff;
+  --bg-subtle: #f2f2ee;
+  --bg-hover: #ebebe5;
+  --border: #e2e2db;
+  --border-strong: #cacac0;
+
+  --text: #15171c;
+  --text-2: #454952;
+  --text-3: #686c76;
+
+  --accent: #23489c;
+  --accent-hover: #1b3a80;
+  --accent-soft: #e7ecf7;
+  --accent-text: #22469a;
+  --on-accent: #ffffff;
+
+  /* Outcomes. Each also has its own mark shape, so color is never the only cue. */
+  --pass: #1d7448;
+  --pass-soft: #e3f1e8;
+  --fail: #b0261d;
+  --fail-soft: #fae9e7;
+  --unknown: #8a5700;
+  --unknown-soft: #faf0dc;
+  --muted-mark: #7d818a;
+
+  --code-bg: #f4f4f0;
+  --code-inline-bg: #ecece6;
+  --mark: #fbe7a1;
+
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --shadow: 0 1px 2px rgb(21 23 28 / 0.05), 0 4px 16px rgb(21 23 28 / 0.06);
+  --shadow-lg: 0 12px 48px rgb(21 23 28 / 0.18);
+
+  --header-h: 60px;
+  --sidebar-w: 272px;
+  --toc-w: 224px;
+  --content-w: 760px;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --fast: 0.15s;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --bg: #0f1114;
+  --bg-elev: #15181c;
+  --bg-subtle: #1a1d22;
+  --bg-hover: #21252b;
+  --border: #262a31;
+  --border-strong: #383e47;
+
+  --text: #e8e8e5;
+  --text-2: #b1b4bb;
+  --text-3: #8c9099;
+
+  --accent: #8eb0ff;
+  --accent-hover: #abc4ff;
+  --accent-soft: rgb(142 176 255 / 0.12);
+  --accent-text: #9cbaff;
+  --on-accent: #0b1530;
+
+  --pass: #5cc28d;
+  --pass-soft: rgb(92 194 141 / 0.12);
+  --fail: #f0867c;
+  --fail-soft: rgb(240 134 124 / 0.12);
+  --unknown: #e2b45e;
+  --unknown-soft: rgb(226 180 94 / 0.12);
+  --muted-mark: #868b94;
+
+  --code-bg: #14171b;
+  --code-inline-bg: #22262c;
+  --mark: rgb(226 180 94 / 0.35);
+
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 16px rgb(0 0 0 / 0.25);
+  --shadow-lg: 0 16px 56px rgb(0 0 0 / 0.55);
+}
+
+/* --------------------------------------------------------------- base -- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header-h) + 24px);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--text);
+  background: var(--bg);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: var(--accent-text);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--accent-hover);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: var(--accent-soft);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -48px;
+  z-index: 100;
+  padding: 8px 16px;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+  text-decoration: none;
+  transition: top var(--fast) var(--ease);
+}
+
+.skip-link:focus {
+  top: 12px;
+  color: var(--on-accent);
+}
+
+kbd {
+  display: inline-block;
+  min-width: 20px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1;
+  text-align: center;
+  padding: 3px 6px;
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--bg-elev);
+  color: var(--text-2);
+}
+
+/* ------------------------------------------------------------ buttons -- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elev);
+  color: var(--text);
+  font: 500 0.94rem var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--fast) var(--ease),
+    border-color var(--fast) var(--ease);
+}
+
+.btn:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: var(--on-accent);
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+
+.icon-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+/* ------------------------------------------------------------ outcome -- */
+/* The signature: one mark per outcome, used wherever outcomes appear.     */
+
+.outcome {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.outcome-mark {
+  flex: none;
+  width: 9px;
+  height: 9px;
+}
+
+.outcome-pass .outcome-mark {
+  border-radius: 50%;
+  background: var(--pass);
+}
+
+.outcome-fail .outcome-mark {
+  border-radius: 1.5px;
+  background: var(--fail);
+  transform: rotate(45deg) scale(0.9);
+}
+
+.outcome-unknown .outcome-mark {
+  border-radius: 50%;
+  border: 2px solid var(--unknown);
+}
+
+.outcome-not_assessed .outcome-mark {
+  border-radius: 1.5px;
+  border: 1.5px dashed var(--muted-mark);
+}
+
+.outcome-not_applicable .outcome-mark {
+  height: 2px;
+  border-radius: 1px;
+  background: var(--muted-mark);
+}
+
+/* ------------------------------------------------------------- motion -- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .site-header,
+  .sidebar-column,
+  .toc-column,
+  .site-footer,
+  .doc-meta,
+  .pager,
+  .copy {
+    display: none !important;
+  }
+  .shell {
+    display: block !important;
+  }
+}

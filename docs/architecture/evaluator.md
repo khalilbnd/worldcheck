@@ -84,7 +84,7 @@ The same input, context, options, rule versions and engine version produce byte-
 
 - `context.pins.engine` refuses the run if the engine version differs.
 - `context.pins.rules` selects exact rule versions; a pin to a version that is not registered refuses the run.
-- `context.pins.rulesets` is recorded in the report (rule packs arrive in phase 4).
+- `context.pins.rulesets` is recorded in the report.
 
 ## What reports never contain
 

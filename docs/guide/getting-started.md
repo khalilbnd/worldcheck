@@ -1,4 +1,8 @@
-# Get started
+---
+description: From nothing to a first WorldCheck report in about ten minutes - install the CLI, check a CSV file and read the result.
+---
+
+# Quick start
 
 This page takes you from nothing to a first report in about ten minutes. You
 need [Node.js](https://nodejs.org/) 22.12 or later and a terminal. Nothing is
@@ -16,22 +20,10 @@ npm install --save-dev @worldcheck/cli
 npx worldcheck --version
 ```
 
-::: tip Before the first npm release
-WorldCheck is not on npm yet. Until it is, install it from a copy of the source
-instead of the `npm install` line above. You need [pnpm](https://pnpm.io/) for this:
-
-```sh
-git clone https://github.com/khalilbnd/worldcheck.git
-cd worldcheck
-pnpm install
-pnpm build
-node scripts/install-local.mjs ../worldcheck-demo
-cd ../worldcheck-demo
-```
-
-`install-local.mjs` packs the packages you just built and installs them into
-the folder you name, exactly as `npm install` would. Then carry on with
-`npx worldcheck --version`.
+::: tip Release candidate
+WorldCheck 1.0 is a release candidate, so this installs the latest one. To try
+a change that is not released yet, [install from source](./installation.md#from-source)
+into this folder instead, then carry on with `npx worldcheck --version`.
 :::
 
 ## 2. Add some data

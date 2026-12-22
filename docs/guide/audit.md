@@ -20,7 +20,7 @@ Verified: 1 audit record(s) intact and chained; the report matches its record.
   "auditVersion": "1.0",
   "createdAt": "2026-12-21T09:00:00.000Z",
   "reportHash": "sha256:…",
-  "engine": { "name": "@worldcheck/core", "version": "0.1.0" },
+  "engine": { "name": "@worldcheck/core", "version": "1.0.0-rc.2" },
   "asOf": "2026-12-21",
   "status": "fail",
   "outcomes": { "pass": 12, "fail": 6, "unknown": 3, "not_assessed": 0, "not_applicable": 10 },

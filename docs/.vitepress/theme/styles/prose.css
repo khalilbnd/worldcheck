@@ -1,0 +1,305 @@
+/* ==========================================================================
+   Prose: the rendered Markdown of a page.
+   ========================================================================== */
+
+.prose {
+  font-size: 1rem;
+  color: var(--text);
+  overflow-wrap: break-word;
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4 {
+  position: relative;
+  color: var(--text);
+  scroll-margin-top: calc(var(--header-h) + 24px);
+  text-wrap: balance;
+}
+
+.prose h1 {
+  margin: 0 0 12px;
+  font-size: clamp(1.9rem, 1.5rem + 1.4vw, 2.4rem);
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.022em;
+}
+
+/* The paragraph right under the title is the page's lede. */
+.prose > h1 + p {
+  margin: 0 0 32px;
+  font-size: 1.1rem;
+  line-height: 1.6;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+
+.prose h2 {
+  margin: 48px 0 16px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+  font-size: 1.5rem;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+}
+
+.prose h1 + h2,
+.prose h1 + p + h2 {
+  margin-top: 32px;
+}
+
+.prose h3 {
+  margin: 36px 0 12px;
+  font-size: 1.16rem;
+  line-height: 1.35;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+.prose h4 {
+  margin: 28px 0 8px;
+  font-size: 1rem;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+.prose h2 + h3 {
+  margin-top: 20px;
+}
+
+/* Automatic heading anchors (rendered by VitePress as .header-anchor). */
+.prose .header-anchor {
+  margin-left: 0.35em;
+  color: var(--text-3);
+  font-weight: 400;
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity var(--fast) var(--ease);
+}
+
+.prose .header-anchor::before {
+  content: '#';
+}
+
+.prose :is(h2, h3, h4):hover .header-anchor,
+.prose .header-anchor:focus-visible {
+  opacity: 1;
+}
+
+.prose p,
+.prose ul,
+.prose ol {
+  margin: 0 0 16px;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 24px;
+}
+
+.prose li {
+  margin: 4px 0;
+}
+
+.prose li > ul,
+.prose li > ol {
+  margin: 4px 0 0;
+}
+
+.prose li::marker {
+  color: var(--text-3);
+}
+
+.prose strong {
+  font-weight: 600;
+}
+
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 40px 0;
+}
+
+.prose blockquote {
+  margin: 24px 0;
+  padding: 0 0 0 16px;
+  border-left: 3px solid var(--border-strong);
+  color: var(--text-2);
+}
+
+.prose blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+.prose img {
+  border-radius: var(--radius);
+  outline: 1px solid rgb(0 0 0 / 0.08);
+  outline-offset: -1px;
+}
+
+.prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  padding: 0.12em 0.38em;
+  border-radius: 5px;
+  background: var(--code-inline-bg);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+/* In a heading, code is the heading: no chip, and a weight Plex Mono ships
+   (only 400 and 500 are loaded, so 600 would be synthesized). */
+.prose :is(h1, h2, h3, h4) > code {
+  font-size: 0.92em;
+  font-weight: 500;
+  padding: 0;
+  background: none;
+  letter-spacing: -0.01em;
+}
+
+.prose a code {
+  color: var(--accent-text);
+}
+
+.prose a:has(> code:only-child) {
+  text-decoration-color: color-mix(in srgb, var(--accent-text) 40%, transparent);
+}
+
+/* -------------------------------------------------------------- tables -- */
+
+.prose table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: 20px 0 28px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.prose th,
+.prose td {
+  padding: 8px 14px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+
+.prose th {
+  font-weight: 600;
+  color: var(--text-2);
+  background: var(--bg-subtle);
+  white-space: nowrap;
+}
+
+.prose thead th:first-child {
+  border-top-left-radius: var(--radius-sm);
+}
+
+.prose thead th:last-child {
+  border-top-right-radius: var(--radius-sm);
+}
+
+.prose td code {
+  white-space: nowrap;
+}
+
+/* Signatures and long values in a first column may wrap at their dots. */
+.prose td:first-child code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.prose td:first-child:has(> code:only-child) {
+  min-width: 180px;
+}
+
+/* ------------------------------------------------------------ callouts -- */
+/* VitePress containers: ::: info (note), tip, warning, danger, details.  */
+
+.prose .custom-block {
+  --c: var(--accent);
+  --c-soft: var(--accent-soft);
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4M12 8h.01'/%3E%3C/svg%3E");
+  margin: 24px 0;
+  padding: 14px 18px;
+  border: 1px solid color-mix(in srgb, var(--c) 24%, transparent);
+  border-left: 3px solid var(--c);
+  border-radius: var(--radius-sm);
+  background: var(--c-soft);
+  font-size: 0.95rem;
+}
+
+.prose .custom-block.tip {
+  --c: var(--pass);
+  --c-soft: var(--pass-soft);
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E");
+}
+
+.prose .custom-block.warning {
+  --c: var(--unknown);
+  --c-soft: var(--unknown-soft);
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'/%3E%3Cpath d='M12 9v4M12 17h.01'/%3E%3C/svg%3E");
+}
+
+.prose .custom-block.danger {
+  --c: var(--fail);
+  --c-soft: var(--fail-soft);
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15.31 2a2 2 0 0 1 1.42.59l4.68 4.68A2 2 0 0 1 22 8.69v6.62a2 2 0 0 1-.59 1.42l-4.68 4.68a2 2 0 0 1-1.42.59H8.69a2 2 0 0 1-1.42-.59l-4.68-4.68A2 2 0 0 1 2 15.31V8.69a2 2 0 0 1 .59-1.42l4.68-4.68A2 2 0 0 1 8.69 2z'/%3E%3Cpath d='M12 8v4M12 16h.01'/%3E%3C/svg%3E");
+}
+
+.prose .custom-block.details {
+  --c: var(--border-strong);
+  --c-soft: var(--bg-subtle);
+  border-left-width: 1px;
+}
+
+.prose .custom-block-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-weight: 600;
+  color: var(--c);
+}
+
+.prose .custom-block-title::before {
+  content: '';
+  flex: none;
+  width: 17px;
+  height: 17px;
+  background: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+.prose .custom-block > :last-child {
+  margin-bottom: 0;
+}
+
+.prose .custom-block p {
+  margin-bottom: 10px;
+}
+
+.prose .custom-block div[class*='language-'] {
+  margin: 12px 0;
+  background: var(--bg-elev);
+}
+
+.prose .custom-block.details summary {
+  margin: -2px 0;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.prose .custom-block.details[open] summary {
+  margin-bottom: 10px;
+}

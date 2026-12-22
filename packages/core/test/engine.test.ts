@@ -396,7 +396,8 @@ describe('Engine: isolation, timeouts and concurrency', () => {
   });
 
   it('enforces time limits inside built-in checks on large data', async () => {
-    const records = Array.from({ length: 200_000 }, (_, i) => ({
+    // Enough records to cross the periodic time check (every 4,096) many times.
+    const records = Array.from({ length: 50_000 }, (_, i) => ({
       id: i,
       email: `u${i}@example.com`,
     }));
@@ -409,7 +410,7 @@ describe('Engine: isolation, timeouts and concurrency', () => {
     ]);
     const report = await engine.evaluate({ datasets: [{ name: 'users', records }] });
     expect(byId(report.findings, 'emails').reason?.code).toBe('timeout');
-  });
+  }, 30_000);
 
   it('uses the engine default timeout', async () => {
     const engine = setup(

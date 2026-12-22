@@ -50,7 +50,7 @@ engine.registry.register({
   title: 'Every customer has an email address',
   severity: 'high',
   status: 'approved',
-  check: { type: 'required', params: { dataset: 'customers', field: 'email' } },
+  check: { type: 'required', dataset: 'customers', field: 'email' },
 });
 ```
 

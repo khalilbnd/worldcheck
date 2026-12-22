@@ -1,0 +1,47 @@
+name: Rule correction
+description: A rule gives a wrong result, or cites or reads its legal source wrongly.
+labels: [rule-correction]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Rule corrections are handled as described in GOVERNANCE.md. WorldCheck results are
+        technical evaluations, not legal advice; a correction makes a rule match its source
+        more closely, it does not make the rule a legal opinion.
+  - type: input
+    id: rule
+    attributes:
+      label: Rule id and version
+      description: As shown in the report, for example `gdpr.retention-period@0.1.0`.
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong
+      options:
+        - The rule gives the wrong outcome for this data
+        - The citation (article, paragraph) is wrong
+        - The rule misreads its source
+        - The source has changed (amendment, new guidance)
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: What the rule does, what it should do, and why.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Official source
+      description: A link to the official text that supports the correction.
+  - type: textarea
+    id: example
+    attributes:
+      label: Example input
+      description: A small dataset and facts, with made-up values, that show the problem.
+      render: json

@@ -1,0 +1,7 @@
+{
+  "$comment": "Performance budgets for scripts/bench.mjs --check. Records per second count the whole run (parse and evaluate). Set from results.json with headroom for slower CI machines; tighten them when the engine gets faster.",
+  "budgets": {
+    "100000": { "minRecordsPerSecond": 8000, "maxPeakRssMiB": 1024 },
+    "1000000": { "minRecordsPerSecond": 8000, "maxPeakRssMiB": 4608 }
+  }
+}

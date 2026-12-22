@@ -15,7 +15,7 @@ WorldCheck is an open-source TypeScript engine that evaluates data against quali
 
 ## Status
 
-Phases 1 to 5 of the implementation plan are in place (unpublished alpha):
+**1.0.0-rc.1**, the first release candidate. It is not published to npm yet. All six phases of the implementation plan are in place:
 
 - `@worldcheck/cli`: the `worldcheck` command: `validate`, `check` by domain, `evaluate` by jurisdiction, `report`, `verify` and `rules`, with CI exit codes and a `worldcheck.config.json` file.
 - `@worldcheck/core`: contracts, rule registry, evaluator, JSON and streaming CSV input, declarative checks, a safe expression language and a text report.
@@ -24,6 +24,8 @@ Phases 1 to 5 of the implementation plan are in place (unpublished alpha):
 - `@worldcheck/integrity`: orphaned references, check digits, near-duplicates, line totals, date order and dataset fingerprints.
 - `@worldcheck/packs`: rule pack specification and validating loader, with **draft** packs for the GDPR and Algeria Law 18-07, and skeletons for California (CCPA) and Brazil (LGPD). No qualified lawyer has reviewed the packs yet.
 - `@worldcheck/report`: self-contained HTML reports and chained audit records.
+
+The stable API is listed in [API stability](docs/guide/api-stability.md). A full check runs at about 27,000 records per second ([benchmarks](docs/guide/benchmarks.md)).
 
 ## Quick look
 
@@ -42,10 +44,15 @@ The documentation site is built from [`docs/`](docs/) with `pnpm docs:dev`.
 - [Get started](docs/guide/getting-started.md), [reading a report](docs/guide/reports.md), [examples](docs/guide/examples.md)
 - [Command line](docs/guide/cli.md), [configuration file](docs/guide/configuration.md), [audit records](docs/guide/audit.md), [library API](docs/guide/library.md)
 - [Data quality](docs/guide/data-quality.md), [privacy and integrity](docs/guide/privacy-integrity.md), [rule packs](docs/guide/rule-packs.md)
+- [API stability](docs/guide/api-stability.md), [benchmarks](docs/guide/benchmarks.md), [security review](docs/guide/security-review.md)
 - [Evaluator specification](docs/architecture/evaluator.md) and [architecture decisions](docs/adr/README.md)
 - JSON Schemas: [`packages/core/schemas/`](packages/core/schemas/)
 
 Examples: [a customer file](examples/customers/README.md), [customers and orders](examples/customers-orders/README.md), [one dataset, two jurisdictions](examples/jurisdictions/README.md).
+
+## Contributing
+
+Contributions are welcome, especially rules and reviews of the jurisdiction packs. Start with [CONTRIBUTING.md](CONTRIBUTING.md); issues labelled `good first rule` are a good first step. How decisions and rule corrections are handled is in [GOVERNANCE.md](GOVERNANCE.md), plans in [ROADMAP.md](ROADMAP.md), and changes in [CHANGELOG.md](CHANGELOG.md). Report security problems privately, as described in [SECURITY.md](SECURITY.md).
 
 ## Development
 
@@ -59,6 +66,8 @@ pnpm gate:alpha                       # Phase 2 exit gate: install the packed al
 pnpm gate:phase3                      # Phase 3 exit gate: privacy and integrity in one report
 pnpm gate:phase4                      # Phase 4 exit gate: EU and Algeria rule packs
 pnpm gate:phase5                      # Phase 5 exit gate: follow the quick start in a clean folder
+pnpm gate:phase6                      # Phase 6 exit gate: the launch checklist
+pnpm bench                            # benchmarks on 100k and 1M rows
 ```
 
 ## License

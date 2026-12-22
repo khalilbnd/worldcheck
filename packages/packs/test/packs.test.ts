@@ -154,9 +154,13 @@ describe('loader', () => {
     expect(problemsOf(() => loadPack(files, { digest: 'sha256:00' }))[0]).toMatch(
       /^pinned to digest sha256:00/,
     );
-    expect(problemsOf(() => loadPack(files, { engineVersion: '1.0.0' }))).toEqual([
-      'requires engine >=0.1.0-alpha.0 <1.0.0, but this is 1.0.0',
+    expect(problemsOf(() => loadPack(files, { engineVersion: '2.0.0' }))).toEqual([
+      'requires engine >=1.0.0-rc.1 <2.0.0, but this is 2.0.0',
     ]);
+    // The release candidate and the final 1.x releases both satisfy the range.
+    for (const engineVersion of ['1.0.0-rc.1', '1.0.0', '1.9.3']) {
+      expect(loadPack(files, { engineVersion }).manifest.id).toBe('gdpr');
+    }
     expect(problemsOf(() => loadPack(files, { checkTypes: ['fact'] })).length).toBeGreaterThan(0);
     expect(
       loadPack(files, { version: '0.1.0', checkTypes: ['fact', 'personal-data'] }).manifest.id,

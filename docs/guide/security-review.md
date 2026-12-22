@@ -1,0 +1,47 @@
+# Security review
+
+This is the review of WorldCheck 1.0.0-rc.1 against the threat table in the project plan, done before the release candidate. The threat model itself (assets, entry points, attacker goals) is in [SECURITY.md](https://github.com/khalilbnd/worldcheck/blob/main/SECURITY.md).
+
+**Reviewer:** the core maintainer, with an AI coding assistant. A review by a second person is still to be done; see [What is still open](#what-is-still-open).
+
+## Results by threat
+
+| Threat                               | Control in the plan                                                                                  | Status                                        | Evidence                                                                                                                                                                                                                                                                                                    |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Malicious rule pack runs code        | Declarative rules only by default; TypeScript rules only from installed packages; no `eval` anywhere | Met                                           | Packs are JSON data, loaded by `loadPack`. Lint bans `eval`, `new Function` and implied eval. `scripts/security-scan.mjs` checks the built packages and the runtime dependency in CI. `core/test/portability.test.ts`.                                                                                      |
+| Regular-expression denial of service | RE2 or a safe-regex linter plus input length limits; every rule has a timeout                        | Met, with a limit                             | Patterns are screened (`core/test/safe-regex.test.ts`); values over 10,000 characters are not tested. Time limits are now enforced inside built-in rules (fixed in this review, below). One regex match cannot be interrupted, so the screen and the length cap carry this.                                 |
+| Huge or deeply nested input          | Limits on file size, record count, nesting depth and recursion; streaming CSV                        | Met                                           | `DEFAULT_LIMITS` and CSV limits, tested in `core/test/input.test.ts`. CSV is parsed from a stream. Expressions limit length, tokens and depth (`core/test/expression.test.ts`).                                                                                                                             |
+| Prototype pollution through JSON     | Null-prototype objects; reject `__proto__` and `constructor`                                         | Met                                           | `parseJson` builds null-prototype objects and refuses the keys, also in CSV headers, rule parameters, facts and pins (`core/test/input.test.ts`, `validate.test.ts`, `utils.test.ts`).                                                                                                                      |
+| Sensitive data in reports and logs   | Masked values by default; opt-in flag for raw evidence; log redaction; no telemetry                  | Met, stricter than planned                    | Only masked values in reports; a property test feeds random values through seven check types and finds none of them in JSON or text reports (`core/test/determinism.property.test.ts`). There is **no** raw-evidence option: decided in this review. JSON parse errors no longer quote input (fixed below). |
+| Tampered rule packs                  | Pack hash in the lockfile; signatures once a registry exists                                         | Met                                           | Pack digests are checked on load and recorded in reports and audit records (`packs/test/packs.test.ts`). New in this review: `packPins` in the config locks version and digest (`cli/test/cli.test.ts`). Signatures wait for a registry.                                                                    |
+| Supply chain                         | Minimal dependencies, lockfile, `npm publish --provenance`, 2FA, Dependabot                          | Met in the repo; two steps for the maintainer | One third-party runtime dependency. Frozen lockfile in CI, `pnpm audit` of all dependencies and a license check on every pull request, Dependabot, a release workflow that publishes with provenance. To do at publish time: 2FA on the npm account and the `NPM_TOKEN` secret.                             |
+| Misleading audit claims              | Document that a hash shows integrity, not truth                                                      | Met                                           | `AUDIT_STATEMENT` in every record; [Audit records](./audit.md); `report/test/report.test.ts`.                                                                                                                                                                                                               |
+
+Not in the plan's table, also reviewed:
+
+| Threat                                  | Status | Evidence                                                                                                                                                    |
+| --------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Script injection in the HTML report     | Met    | All values escaped, links limited to `http(s)`, a Content Security Policy with no script sources, no JavaScript in the page (`report/test/report.test.ts`). |
+| Pack files outside the pack folder      | Met    | `loadPackDirectory` refuses file names that leave the folder.                                                                                               |
+| A `pass` without evidence for it        | Met    | Missing facts give `unknown`; rule errors and timeouts give `not_assessed`; a property test checks that a missing fact never gives `pass`.                  |
+| Node-only code in the portable packages | Met    | `scripts/bundle-smoke.mjs` bundles six packages for the browser and runs the result; lint bans Node imports and globals in them.                            |
+
+## Found and fixed in this review
+
+1. **JSON parse errors leaked input.** V8's message quotes the text around the error, such as `..."{"email": bob@exampl"...`, and it went straight to stderr and CI logs. `parseJson` now reports only the kind of error and its position. Covered by `core/test/input.test.ts`.
+2. **Time limits did not apply to built-in rules.** The engine's timer cannot fire while synchronous code runs, so a slow built-in rule ignored its limit: a 1 ms limit on 100,000 rows timed out nothing. Rules now get `checkTime()`. The shared evidence counter calls it every 4,096 values, and the other record loops call it as well. With the same 1 ms limit, 15 of the 31 rules now stop with `timeout`. A rule's clock starts when its own code starts, so rules sharing the thread are not charged for each other (`core/test/engine.test.ts`).
+3. **Rule packs could not be locked from the CLI.** The loader supported digest pins, but the CLI did not expose them. Added `packPins`; `worldcheck rules` prints each pack's version and digest.
+4. **Development dependencies had known advisories.** The documentation site's VitePress 1.6 pulled in Vite 5, with 10 advisories for the dev server (one critical). An override moves it to Vite 6.4.6; `pnpm audit` now reports none, and CI audits development dependencies too.
+5. **Audit logs were parsed with plain `JSON.parse`.** `worldcheck verify` now uses the same safe parser as every other input.
+
+## Decisions
+
+- **No raw-evidence option.** The plan allows an opt-in flag for raw values in evidence. WorldCheck 1.0 does not have one. A report is often attached to tickets and CI logs; a flag that puts personal data there is easy to misuse and hard to take back. Raw values stay in the input, where they already are. This can be revisited for a later version, as a separate output that is never part of the report.
+- **The CLI gives rules one minute; the library gives 10 seconds.** The CLI works on whole files, often large ones. Built-in rules check their limit as they go, so the higher default cannot leave a run stuck.
+
+## What is still open
+
+- A second person should review this page and the threat model. The plan's launch checklist asks for that, and it cannot be done by the people who wrote the code.
+- Turn on GitHub's private vulnerability reporting for the repository (Settings, Code security). SECURITY.md already points to it.
+- At publish time: 2FA on the npm account, an `npm-publish` environment with required reviewers, and an `NPM_TOKEN` secret, or npm trusted publishing instead of the token.
+- Run rules in isolated workers, so that a TypeScript rule that never checks its time can be stopped. This is on the roadmap.

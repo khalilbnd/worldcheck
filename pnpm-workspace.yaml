@@ -6,3 +6,8 @@ packages:
 # dependency; its install script only re-checks it, so it is not run.
 allowBuilds:
   esbuild: false
+overrides:
+  # VitePress 1.6 asks for Vite 5, which has unpatched advisories for its dev
+  # server. Vite 6.4.6 fixes them and builds the site the same way. Only the
+  # old copy is replaced; Vitest keeps its own Vite.
+  'vite@<6.4.6': ^6.4.6

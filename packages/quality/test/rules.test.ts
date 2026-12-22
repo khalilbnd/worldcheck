@@ -12,7 +12,8 @@ import {
   type Finding,
   type Outcome,
 } from '@worldcheck/core';
-import { QUALITY_RULE_IDS, nameTokens, qualityRules, registerQuality } from '../src/index.js';
+import { nameTokens } from '@worldcheck/core/extend';
+import { QUALITY_RULE_IDS, qualityRules, registerQuality } from '../src/index.js';
 
 const clock = (): Date => new Date('2026-12-21T09:00:00.000Z');
 

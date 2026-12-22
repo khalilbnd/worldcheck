@@ -95,6 +95,7 @@ See [Audit records](./audit.md) for what this proves, and what it does not.
 | `--title <text>`            | Title of the HTML report.                                                   |
 | `--audit-log <file>`        | Append a chained [audit record](./audit.md) for the report.                 |
 | `--fail-on <level>`         | Which result makes the exit code 1: `fail` (default), `review` or `never`.  |
+| `--timeout <ms>`            | Time limit per rule. Default 60000 (one minute), at most 600000.            |
 | `--records-path <path>`     | JSON input: where the records are.                                          |
 | `--delimiter <char>`        | CSV input: field separator.                                                 |
 | `--infer-types`             | CSV input: read plain numbers and `true`/`false` as values.                 |

@@ -473,3 +473,55 @@ describe('rules', () => {
     expect(integrity.out).not.toContain('quality.');
   });
 });
+
+describe('pack pins', () => {
+  it('prints pack digests and refuses packs that differ from their pins', async () => {
+    const listed = await cli(['rules', '-j', 'DZ']);
+    const line = /^dz-18-07 {2}(\S+) {2}draft {2}(sha256:[0-9a-f]{64})$/m.exec(listed.out);
+    expect(line).not.toBeNull();
+    const [, version, digest] = line as unknown as [string, string, string];
+
+    write(
+      CONFIG_FILE_NAME,
+      JSON.stringify({ packPins: { 'dz-18-07': { version, digest }, gdpr: { version: '9.9.9' } } }),
+    );
+    // The gdpr pin is ignored: a DZ run does not load that pack.
+    const ok = await cli(['evaluate', '-j', 'DZ', CUSTOMERS, '--facts', FACTS]);
+    expect(ok.code).toBe(EXIT.ok);
+
+    const wrong = `sha256:${'0'.repeat(64)}`;
+    write(
+      CONFIG_FILE_NAME,
+      JSON.stringify({ packPins: { 'dz-18-07': { version: '0.0.1', digest: wrong } } }),
+    );
+    const refused = await cli(['evaluate', '-j', 'DZ', CUSTOMERS, '--facts', FACTS]);
+    expect(refused.code).toBe(EXIT.usage);
+    expect(refused.err).toContain('dz-18-07: pinned to version 0.0.1');
+    expect(refused.err).toContain(
+      `dz-18-07: pinned to digest ${wrong}, but the pack hashes to ${digest}`,
+    );
+  });
+
+  it('accepts a per-rule time limit from flags or config', async () => {
+    expect((await cli(['check', CUSTOMERS, '--timeout', '0'])).code).toBe(EXIT.usage);
+    expect((await cli(['check', CUSTOMERS, '--timeout', '600001'])).err).toContain(
+      '--timeout must be a whole number of milliseconds from 1 to 600000',
+    );
+    const ok = await cli(['check', CUSTOMERS, '--timeout', '60000']);
+    expect(ok.code).toBe(EXIT.findings);
+    expect(parseConfig({ ruleTimeoutMs: 30000 }, dir).ruleTimeoutMs).toBe(30000);
+    expect(() => parseConfig({ ruleTimeoutMs: 1.5 }, dir)).toThrow(/"ruleTimeoutMs" must be/);
+  });
+
+  it('checks the packPins config shape', () => {
+    expect(() =>
+      parseConfig(
+        { packPins: { a: { digest: 'md5:1' }, b: {}, c: 'x', d: { version: '1.0.0', extra: 1 } } },
+        dir,
+      ),
+    ).toThrow(
+      /packPins\.a\.digest" must be sha256[\s\S]*"packPins\.b" must set version[\s\S]*"packPins\.c" must be an object[\s\S]*unknown key "extra" in packPins\.d/,
+    );
+    expect(() => parseConfig({ packPins: [] }, dir)).toThrow(/"packPins" must be an object/);
+  });
+});

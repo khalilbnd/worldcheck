@@ -312,8 +312,15 @@ export interface RuleExecutionContext {
   readonly datasets: readonly Dataset[];
   /** Reference date of the run. */
   readonly asOf: IsoDate;
-  /** Aborted when the rule times out. Long-running rules should check it. */
+  /** Aborted when the rule times out. Long-running async rules should check it. */
   readonly signal: AbortSignalLike;
+  /**
+   * Throws once the rule has used up its time limit, which makes its outcome
+   * `not_assessed` with reason `timeout`. The engine cannot interrupt
+   * synchronous code, so a rule that loops over many records should call this
+   * every few thousand iterations. It is cheap.
+   */
+  checkTime(): void;
   /** Looks up a dataset by name. */
   dataset(name: string): Dataset | undefined;
   /** Returns a fact, or `undefined` if it is absent or `null`. */

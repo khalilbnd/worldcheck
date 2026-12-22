@@ -24,6 +24,8 @@
     "gate:phase3": "node scripts/phase3-gate.mjs",
     "gate:phase4": "node scripts/phase4-gate.mjs",
     "gate:phase5": "node scripts/phase5-gate.mjs",
+    "gate:phase6": "node scripts/phase6-gate.mjs",
+    "bench": "node scripts/bench.mjs",
     "docs:dev": "pnpm --filter @worldcheck/docs dev",
     "install-local": "node scripts/install-local.mjs"
   },
@@ -40,6 +42,7 @@
     "@worldcheck/report": "workspace:*",
     "eslint": "^10.17.0",
     "prettier": "^3.10.3",
+    "rolldown": "1.5.1",
     "turbo": "^2.11.17",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.76.0"

@@ -7,7 +7,7 @@
  */
 import { readFileSync, statSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import { parseJson, type JsonObject, type JsonValue } from '@worldcheck/core';
+import { MAX_RULE_TIMEOUT_MS, parseJson, type JsonObject, type JsonValue } from '@worldcheck/core';
 
 export const CONFIG_FILE_NAME = 'worldcheck.config.json';
 
@@ -33,6 +33,12 @@ export interface DatasetConfig {
   inferTypes?: boolean;
 }
 
+export interface PackPin {
+  version?: string;
+  /** `sha256:` followed by 64 hex digits. */
+  digest?: string;
+}
+
 export interface WorldCheckConfig {
   datasets?: DatasetConfig[];
   /** `check`: only these domains (quality, privacy, integrity or your own). */
@@ -45,6 +51,11 @@ export interface WorldCheckConfig {
   packs?: string[];
   /** Run rules whose status is draft. Off by default. */
   includeDraft?: boolean;
+  /**
+   * Locks rule packs by id: the run is refused if a loaded pack has another
+   * version or digest. `worldcheck rules` prints both.
+   */
+  packPins?: Record<string, PackPin>;
   /** Facts about the organization, inline or as a path to a JSON file. */
   facts?: JsonObject | string;
   industry?: string;
@@ -56,6 +67,8 @@ export interface WorldCheckConfig {
   auditLog?: string;
   /** Which overall result makes the exit code 1. Default `fail`. */
   failOn?: FailOn;
+  /** Time limit per rule in milliseconds. Default 60 000; raise it for very large files. */
+  ruleTimeoutMs?: number;
   quality?: { missingValueThreshold?: number };
 }
 
@@ -153,6 +166,7 @@ const TOP_KEYS = [
   'rules',
   'packs',
   'includeDraft',
+  'packPins',
   'facts',
   'industry',
   'purpose',
@@ -160,6 +174,7 @@ const TOP_KEYS = [
   'report',
   'auditLog',
   'failOn',
+  'ruleTimeoutMs',
   'quality',
 ] as const;
 const DATASET_KEYS = ['name', 'path', 'format', 'recordsPath', 'delimiter', 'inferTypes'] as const;
@@ -227,6 +242,36 @@ export function parseConfig(
   if (packs !== undefined) config.packs = packs.map(path);
   const includeDraft = optBool(value['includeDraft'], 'includeDraft', problems);
   if (includeDraft !== undefined) config.includeDraft = includeDraft;
+  const packPins = value['packPins'];
+  if (packPins !== undefined) {
+    if (!isObject(packPins)) problems.push('"packPins" must be an object of pack id to pin');
+    else {
+      const pins: Record<string, PackPin> = Object.create(null) as Record<string, PackPin>;
+      for (const id of Object.keys(packPins).sort()) {
+        const pin = packPins[id];
+        const where = `packPins.${id}`;
+        if (!isObject(pin)) {
+          problems.push(`"${where}" must be an object with version and/or digest`);
+          continue;
+        }
+        unknownKeys(pin, ['version', 'digest'], ` in ${where}`, problems);
+        const out: PackPin = {};
+        const version = optString(pin['version'], `${where}.version`, problems);
+        if (version !== undefined) out.version = version;
+        const digest = optString(pin['digest'], `${where}.digest`, problems);
+        if (digest !== undefined) {
+          if (/^sha256:[0-9a-f]{64}$/.test(digest)) out.digest = digest;
+          else
+            problems.push(`"${where}.digest" must be sha256: followed by 64 lowercase hex digits`);
+        }
+        if (out.version === undefined && out.digest === undefined) {
+          problems.push(`"${where}" must set version, digest or both`);
+        }
+        pins[id] = out;
+      }
+      config.packPins = pins;
+    }
+  }
 
   const facts = value['facts'];
   if (facts !== undefined) {
@@ -257,6 +302,17 @@ export function parseConfig(
   if (auditLog !== undefined) config.auditLog = path(auditLog);
   const failOn = oneOf(value['failOn'], 'failOn', FAIL_ON, problems);
   if (failOn !== undefined) config.failOn = failOn;
+  const timeout = value['ruleTimeoutMs'];
+  if (timeout !== undefined) {
+    if (
+      typeof timeout !== 'number' ||
+      !Number.isInteger(timeout) ||
+      timeout < 1 ||
+      timeout > MAX_RULE_TIMEOUT_MS
+    ) {
+      problems.push(`"ruleTimeoutMs" must be a whole number from 1 to ${MAX_RULE_TIMEOUT_MS}`);
+    } else config.ruleTimeoutMs = timeout;
+  }
 
   const quality = value['quality'];
   if (quality !== undefined) {

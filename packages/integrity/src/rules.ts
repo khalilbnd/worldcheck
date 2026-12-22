@@ -15,11 +15,7 @@ import {
   checksumValid,
   compareStrings,
   datasetFingerprint,
-  isBlank,
   maskValue,
-  nameTokens,
-  parseIsoTimestamp,
-  topLevelFields,
   type ChecksumAlgorithm,
   type CodeRule,
   type Dataset,
@@ -29,6 +25,7 @@ import {
   type RuleResult,
   type Severity,
 } from '@worldcheck/core';
+import { isBlank, nameTokens, parseIsoTimestamp, topLevelFields } from '@worldcheck/core/extend';
 
 export const INTEGRITY_RULES_VERSION = '0.1.0';
 
@@ -84,6 +81,7 @@ function pluralForms(entity: string): string[] {
  * Infers relations from names: `orders.customer_id` refers to
  * `customers.id` (or `customers.customer_id`) when a dataset named
  * `customer`, `customers` or similar exists.
+ * @experimental May change in a minor release; see the API stability guide.
  */
 export function inferRelations(datasets: readonly Dataset[]): InferredRelation[] {
   const byName = new Map(datasets.map((d) => [squash(d.name), d]));
@@ -115,7 +113,10 @@ export function inferRelations(datasets: readonly Dataset[]): InferredRelation[]
 /* Identifier checksums                                                */
 /* ------------------------------------------------------------------ */
 
-/** The checksum a field name suggests, if any. */
+/**
+ * The checksum a field name suggests, if any.
+ * @experimental May change in a minor release; see the API stability guide.
+ */
 export function checksumForField(field: string): ChecksumAlgorithm | undefined {
   const tokens = nameTokens(field);
   const has = (...words: string[]) => tokens.some((t) => words.includes(t));
@@ -151,7 +152,7 @@ function normalized(value: JsonValue | undefined): JsonValue | undefined {
 /* Line totals                                                         */
 /* ------------------------------------------------------------------ */
 
-function findField(fields: string[], test: (tokens: string[], key: string) => boolean) {
+function findField(fields: string[], test: (tokens: readonly string[], key: string) => boolean) {
   return fields.find((f) => test(nameTokens(f), f));
 }
 
@@ -161,7 +162,10 @@ interface TotalsFields {
   total: string;
 }
 
-/** Quantity, unit price and line total fields of a dataset, if it has all three. */
+/**
+ * Quantity, unit price and line total fields of a dataset, if it has all three.
+ * @experimental May change in a minor release; see the API stability guide.
+ */
 export function totalsFields(ds: Dataset): TotalsFields | 'adjusted' | undefined {
   const fields = topLevelFields(ds);
   const quantity = findField(fields, (t) => t.includes('quantity') || t.includes('qty'));
@@ -229,7 +233,10 @@ function dateFieldsOf(ds: Dataset): string[] {
   });
 }
 
-/** Date field pairs of a dataset that should be in order. */
+/**
+ * Date field pairs of a dataset that should be in order.
+ * @experimental May change in a minor release; see the API stability guide.
+ */
 export function datePairs(ds: Dataset): [string, string][] {
   const dateFields = dateFieldsOf(ds);
   const stage = (field: string, words: string[]) => {
@@ -281,6 +288,7 @@ const SPECS: RuleSpec[] = [
           if (k !== undefined) known.add(k);
         }
         source.records.forEach((r, index) => {
+          if ((index & 4095) === 0) ctx.checkTime();
           const value = fieldValue(r, rel.field);
           const k = keyText(value);
           if (k === undefined) return;
@@ -336,6 +344,7 @@ const SPECS: RuleSpec[] = [
           if (algorithm === undefined) continue;
           used.add(`${field} (${algorithm})`);
           ds.records.forEach((r, index) => {
+            if ((index & 4095) === 0) ctx.checkTime();
             const value = fieldValue(r, field);
             const text =
               typeof value === 'string'
@@ -397,6 +406,7 @@ const SPECS: RuleSpec[] = [
         if (fields.length < 2) continue;
         const seen = new Map<string, { index: number; raw: string }>();
         ds.records.forEach((r, index) => {
+          if ((index & 4095) === 0) ctx.checkTime();
           const values = fields.map((f) => normalized(fieldValue(r, f)));
           if (values.filter((v) => v !== undefined).length < 2) return;
           checked++;
@@ -448,6 +458,7 @@ const SPECS: RuleSpec[] = [
         if (fields === undefined || fields === 'adjusted') continue;
         applicable = true;
         ds.records.forEach((r, index) => {
+          if ((index & 4095) === 0) ctx.checkTime();
           const q = numeric(fieldValue(r, fields.quantity));
           const p = numeric(fieldValue(r, fields.price));
           const t = numeric(fieldValue(r, fields.total));
@@ -505,6 +516,7 @@ const SPECS: RuleSpec[] = [
         for (const [a, b] of pairs) {
           used.push(`${a} ≤ ${b}`);
           ds.records.forEach((r, index) => {
+            if ((index & 4095) === 0) ctx.checkTime();
             const va = fieldValue(r, a);
             const vb = fieldValue(r, b);
             if (typeof va !== 'string' || typeof vb !== 'string') return;

@@ -17,10 +17,6 @@
  */
 import {
   compareStrings,
-  isBlank,
-  leavesOf,
-  nameTokens,
-  parseIsoTimestamp,
   resolveSelector,
   parseSelector,
   type CodeRule,
@@ -31,6 +27,7 @@ import {
   type RuleResult,
   type Severity,
 } from '@worldcheck/core';
+import { isBlank, leavesOf, nameTokens, parseIsoTimestamp } from '@worldcheck/core/extend';
 import {
   PII_CATEGORIES,
   detectCached,
@@ -248,6 +245,7 @@ const SPECS: RuleSpec[] = [
           fieldsChecked++;
           const segments = parseSelector(f.path);
           ds.records.forEach((record, index) => {
+            if ((index & 4095) === 0) ctx.checkTime();
             for (const m of resolveSelector(record, segments)) {
               if (typeof m.value !== 'string' && typeof m.value !== 'number') continue;
               if (!looksLikeCardNumber(String(m.value))) continue;
@@ -330,6 +328,7 @@ const SPECS: RuleSpec[] = [
       for (const { ds, field } of dated) {
         const segments = parseSelector(field);
         ds.records.forEach((record, index) => {
+          if ((index & 4095) === 0) ctx.checkTime();
           const value = resolveSelector(record, segments)[0]?.value;
           const ms = typeof value === 'string' ? parseIsoTimestamp(value.trim()) : null;
           if (ms === null) {

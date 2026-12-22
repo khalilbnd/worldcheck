@@ -23,11 +23,13 @@ import {
   ENGINE_VERSION,
   Engine,
   InputError,
+  MAX_RULE_TIMEOUT_MS,
   RuleRegistry,
   csvDataset,
   formatReport,
   isIsoDate,
   jsonDataset,
+  parseJson,
   type Dataset,
   type EvaluationContext,
   type EvaluationReport,
@@ -109,6 +111,7 @@ Options:
       --title <text>         HTML report title
       --audit-log <file>     append a chained audit record (JSON Lines) for this report
       --fail-on <level>      fail (default), review (fail or review required) or never
+      --timeout <ms>         time limit per rule (default 60000, at most 600000)
       --records-path <path>  JSON input: where the records are, e.g. data.customers
       --delimiter <char>     CSV input: field separator
       --infer-types          CSV input: read numbers and true/false as values
@@ -134,6 +137,7 @@ const OPTIONS = {
   title: { type: 'string' },
   'audit-log': { type: 'string' },
   'fail-on': { type: 'string' },
+  timeout: { type: 'string' },
   'records-path': { type: 'string' },
   delimiter: { type: 'string' },
   'infer-types': { type: 'boolean' },
@@ -155,7 +159,10 @@ function parseFlags(argv: readonly string[]) {
 const COMMANDS = ['init', 'validate', 'check', 'evaluate', 'report', 'verify', 'rules'] as const;
 type Command = (typeof COMMANDS)[number];
 
-/** Runs one command. Never throws; returns the exit code. */
+/**
+ * Runs one command. Never throws; returns the exit code.
+ * @experimental May change in a minor release; see the API stability guide.
+ */
 export async function main(argv: readonly string[], io: CliIo): Promise<number> {
   try {
     const { values: flags, positionals } = parseFlags(argv);
@@ -209,7 +216,7 @@ async function run(command: Command, args: string[], flags: Flags, io: CliIo): P
   const engine = buildEngine(settings, packs, io);
   const selector = selection(command, settings, packs);
 
-  if (command === 'rules') return listRules(engine, selector, io);
+  if (command === 'rules') return listRules(engine, selector, packs, io);
 
   const specs =
     args.length > 0 ? args.map((a) => datasetFromArg(a, io.cwd, flags)) : (settings.datasets ?? []);
@@ -253,6 +260,15 @@ function merge(config: WorldCheckConfig, flags: Flags, cwd: string): Settings {
       throw new UsageError(`--fail-on must be one of ${FAIL_ON.join(', ')}`);
     }
     s.failOn = flags['fail-on'] as FailOn;
+  }
+  if (flags.timeout !== undefined) {
+    const ms = Number(flags.timeout);
+    if (!Number.isInteger(ms) || ms < 1 || ms > MAX_RULE_TIMEOUT_MS) {
+      throw new UsageError(
+        `--timeout must be a whole number of milliseconds from 1 to ${MAX_RULE_TIMEOUT_MS}`,
+      );
+    }
+    s.ruleTimeoutMs = ms;
   }
   const out = flags.out !== undefined ? path(flags.out) : config.report?.out;
   if (out !== undefined) s.out = out;
@@ -354,14 +370,50 @@ async function loadPacks(command: Command, s: Settings): Promise<LoadedPack[]> {
     }
   }
   for (const dir of s.packs ?? []) packs.push(await loadPackDirectory(dir));
+  checkPackPins(packs, s.packPins);
   return packs;
 }
+
+/**
+ * Refuses the run when a loaded pack differs from its pin. A pin for a pack
+ * that this run does not load is ignored, so one config can lock every pack.
+ */
+function checkPackPins(packs: readonly LoadedPack[], pins: Settings['packPins']): void {
+  if (pins === undefined) return;
+  const problems: string[] = [];
+  for (const pack of packs) {
+    const id = pack.manifest.id;
+    const pin = Object.prototype.hasOwnProperty.call(pins, id) ? pins[id] : undefined;
+    if (pin === undefined) continue;
+    if (pin.version !== undefined && pin.version !== pack.manifest.version) {
+      problems.push(
+        `${id}: pinned to version ${pin.version}, but ${pack.manifest.version} is loaded`,
+      );
+    }
+    if (pin.digest !== undefined && pin.digest !== pack.digest) {
+      problems.push(`${id}: pinned to digest ${pin.digest}, but the pack hashes to ${pack.digest}`);
+    }
+  }
+  if (problems.length > 0) {
+    throw new UsageError(
+      `Rule pack pins do not match (packPins in the config):\n  - ${problems.join('\n  - ')}`,
+    );
+  }
+}
+
+/**
+ * The CLI checks whole files, often large ones, so rules get more time than
+ * the library's 10 s default. Built-in rules check their time limit as they
+ * go, so a higher limit cannot leave a run stuck.
+ */
+const DEFAULT_RULE_TIMEOUT_MS = 60_000;
 
 function buildEngine(s: Settings, packs: readonly LoadedPack[], io: CliIo): Engine {
   const clock = clockFrom(io.env);
   const engine = new Engine({
     registry: new RuleRegistry(),
     ...(clock === undefined ? {} : { clock }),
+    defaultTimeoutMs: s.ruleTimeoutMs ?? DEFAULT_RULE_TIMEOUT_MS,
   });
   // The privacy package also provides the personal-data check type that packs use.
   registerPrivacy(engine);
@@ -507,7 +559,7 @@ function readAuditLog(path: string, mustExist: boolean): AuditRecord[] {
     .filter((l) => l.trim() !== '');
   return lines.map((line, i) => {
     try {
-      return JSON.parse(line) as AuditRecord;
+      return parseJson(line) as unknown as AuditRecord;
     } catch {
       throw new UsageError(`Audit log ${path}: line ${i + 1} is not valid JSON`);
     }
@@ -541,7 +593,12 @@ function validate(
   return EXIT.ok;
 }
 
-function listRules(engine: Engine, selector: Selector, io: CliIo): number {
+function listRules(
+  engine: Engine,
+  selector: Selector,
+  packs: readonly LoadedPack[],
+  io: CliIo,
+): number {
   // The check rules, plus the packs for the requested jurisdictions (loadPacks
   // has already picked those).
   const rules = engine.registry.select(selector);
@@ -551,6 +608,13 @@ function listRules(engine: Engine, selector: Selector, io: CliIo): number {
     io.stdout(`${r.id.padEnd(width)}  ${r.domain.padEnd(10)}  ${r.status.padEnd(8)}  ${r.title}\n`);
   }
   io.stdout(`${rules.length} rule(s)\n`);
+  if (packs.length > 0) {
+    // Version and digest are what packPins in the config lock.
+    io.stdout('\nPACK  VERSION  STATUS  DIGEST\n');
+    for (const p of packs) {
+      io.stdout(`${p.manifest.id}  ${p.manifest.version}  ${p.manifest.status}  ${p.digest}\n`);
+    }
+  }
   return EXIT.ok;
 }
 

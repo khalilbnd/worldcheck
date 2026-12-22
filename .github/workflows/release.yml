@@ -1,0 +1,61 @@
+name: Release
+
+# Publishes the packages to npm with provenance. It never runs on its own:
+# a maintainer starts it from the Actions tab, and the `npm-publish`
+# environment can require a second approval before the job starts.
+# See RELEASING.md for the full checklist.
+on:
+  workflow_dispatch:
+    inputs:
+      dist-tag:
+        description: 'npm dist-tag: next for release candidates, latest for a final release'
+        required: true
+        default: next
+        type: choice
+        options: [next, latest]
+      dry-run:
+        description: 'Pack and check everything, but do not publish'
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Publish to npm (${{ inputs.dist-tag }}${{ inputs.dry-run && ', dry run' || '' }})
+    runs-on: ubuntu-latest
+    environment: npm-publish
+    permissions:
+      contents: read
+      # Needed for npm provenance: npm signs a statement that links each
+      # package to this workflow run and commit.
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - name: Release gates
+        run: |
+          pnpm --filter @worldcheck/core gate
+          pnpm gate:alpha
+          pnpm gate:phase3
+          pnpm gate:phase4
+          pnpm gate:phase5
+          node scripts/phase6-gate.mjs
+      - name: Publish
+        run: |
+          if [ "${{ inputs.dry-run }}" = "true" ]; then
+            pnpm -r publish --access public --tag "${{ inputs.dist-tag }}" --provenance --no-git-checks --dry-run
+          else
+            pnpm -r publish --access public --tag "${{ inputs.dist-tag }}" --provenance --no-git-checks
+          fi
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

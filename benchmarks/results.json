@@ -1,0 +1,37 @@
+{
+  "generatorVersion": 1,
+  "domains": "quality,privacy,integrity",
+  "hardware": {
+    "cpu": "AMD Ryzen 5 5600G with Radeon Graphics",
+    "cores": 12,
+    "memoryGiB": 15,
+    "os": "win32 10.0.26300",
+    "node": "v24.17.0"
+  },
+  "results": [
+    {
+      "rows": 100000,
+      "records": 100000,
+      "rules": 31,
+      "status": "fail",
+      "timedOut": [],
+      "parseMs": 457,
+      "evaluateMs": 3323,
+      "totalMs": 3781,
+      "recordsPerSecond": 26451,
+      "peakRssMiB": 508
+    },
+    {
+      "rows": 1000000,
+      "records": 1000000,
+      "rules": 31,
+      "status": "fail",
+      "timedOut": [],
+      "parseMs": 4516,
+      "evaluateMs": 31967,
+      "totalMs": 36483,
+      "recordsPerSecond": 27410,
+      "peakRssMiB": 3100
+    }
+  ]
+}

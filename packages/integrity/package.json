@@ -1,6 +1,6 @@
 {
   "name": "@worldcheck/integrity",
-  "version": "0.1.0-alpha.0",
+  "version": "1.0.0-rc.1",
   "description": "Referential integrity, checksum, consistency and fingerprint rules for WorldCheck.",
   "license": "Apache-2.0",
   "type": "module",

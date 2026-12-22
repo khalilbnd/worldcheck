@@ -72,8 +72,28 @@ export function parseJson(text: string, limits?: InputLimits): JsonValue {
     return JSON.parse(body, (_key, value: unknown) => toSafeObject(value)) as JsonValue;
   } catch (error) {
     if (error instanceof InputError) throw error;
-    throw new InputError(`Invalid JSON: ${error instanceof Error ? error.message : 'parse error'}`);
+    throw new InputError(`Invalid JSON: ${describeParseError(error)}`);
   }
+}
+
+/**
+ * Turns a JSON.parse error into a message without input text. V8 quotes a
+ * slice of the input ("...{"email": bob@exam"...), which may be personal
+ * data and would end up in logs, so only the kind of error and its position
+ * are kept.
+ */
+export function describeParseError(error: unknown): string {
+  const message = error instanceof Error ? error.message : '';
+  let kind = 'unexpected character';
+  if (/unexpected end/i.test(message)) kind = 'input ends too early';
+  else if (/unterminated string/i.test(message)) kind = 'unterminated string';
+  else if (/bad control character/i.test(message)) kind = 'control character in a string';
+  else if (/bad escaped character/i.test(message)) kind = 'bad escape in a string';
+  const position = /\bposition (\d+)/.exec(message);
+  const line = /\(line (\d+) column (\d+)\)/.exec(message);
+  if (line !== null) return `${kind} at line ${line[1]}, column ${line[2]}`;
+  if (position !== null) return `${kind} at position ${position[1]}`;
+  return kind;
 }
 
 function toSafeObject(value: unknown): unknown {

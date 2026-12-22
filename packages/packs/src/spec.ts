@@ -63,7 +63,7 @@ export interface PackManifest {
   jurisdictions: string[];
   sources: PackSource[];
   requires?: {
-    /** Engine versions the pack works with, for example `>=0.1.0-alpha.0 <1.0.0`. */
+    /** Engine versions the pack works with, for example `>=1.0.0 <2.0.0`. */
     engine?: string;
     /** Check types the rules use; the engine must have them registered. */
     checkTypes?: string[];

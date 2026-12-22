@@ -1,14 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BUILTIN_CHECKS,
   Engine,
   RuleRegistry,
-  evaluateFactCondition,
-  factConditionProblems,
   type DeclarativeCheck,
   type EvaluationContext,
   type Finding,
 } from '../src/index.js';
+import { BUILTIN_CHECKS, evaluateFactCondition, factConditionProblems } from '../src/extend.js';
 import { clock, declarativeRule } from './helpers.js';
 
 async function run(check: DeclarativeCheck, context: EvaluationContext = {}): Promise<Finding> {

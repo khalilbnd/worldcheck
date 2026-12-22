@@ -21,9 +21,9 @@ jobs:
       matrix:
         node: [22, 24, 26]
     steps:
-      - uses: actions/checkout@v5
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
           cache: pnpm
@@ -42,16 +42,28 @@ jobs:
         run: pnpm gate:phase5
       - name: Rule packs are sealed
         run: pnpm --filter @worldcheck/packs seal:check
+      - name: Security scan of built packages (no eval, network or telemetry)
+        run: node scripts/security-scan.mjs
+      - name: Package size budgets
+        run: node scripts/size-check.mjs
+      - name: Browser bundle smoke test
+        run: node scripts/bundle-smoke.mjs
+      - name: Performance budget (100k rows)
+        if: matrix.node == 24
+        run: node scripts/bench.mjs --rows 100000 --check
 
   audit:
-    name: Dependency audit
+    name: Dependency audit and licenses
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm audit --prod
+      - name: Audit all dependencies, including development tools
+        run: pnpm audit
+      - name: License check
+        run: node scripts/license-check.mjs

@@ -1,0 +1,35 @@
+name: New rule or rule pack
+description: Propose a data quality, privacy or integrity rule, or a jurisdiction pack.
+labels: [new-rule]
+body:
+  - type: textarea
+    id: rule
+    attributes:
+      label: The rule
+      description: What should be checked, and what counts as pass, fail and unknown.
+    validations:
+      required: true
+  - type: dropdown
+    id: domain
+    attributes:
+      label: Domain
+      options: [quality, privacy, integrity, jurisdiction pack, other]
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: For a legal or standards rule, the official text and article. Required for jurisdiction packs.
+  - type: textarea
+    id: examples
+    attributes:
+      label: Examples
+      description: Data that should pass and data that should fail, with made-up values.
+      render: json
+  - type: checkboxes
+    id: willing
+    attributes:
+      label: Contributing
+      options:
+        - label: I would like to write this rule myself (see CONTRIBUTING.md).

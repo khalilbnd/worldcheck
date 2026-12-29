@@ -62,7 +62,7 @@
     "ajv": "^8.20.0",
     "fast-check": "^5.0.1",
     "ts-json-schema-generator": "^3.0.0",
-    "tsdown": "^0.23.11",
+    "tsdown": "^0.23.13",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
   }
